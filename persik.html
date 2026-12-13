@@ -378,8 +378,13 @@ textarea{margin-top:12px;width:100%;font:18px/1.45 Arial;border:1px solid #86859
  #film nav{gap:4px}
  #film nav button{font-size:16px;padding:11px 18px}
  #film nav [aria-current=true]{background:#242337;color:white}
- #film .reel{height:440svh;position:relative}
- #film .screen{height:100svh;position:sticky;top:0;padding:80px 5% 16px;display:grid;grid-template-rows:1fr auto auto;gap:16px}
+ html:has(body.cinema),body.cinema{overflow:hidden;overscroll-behavior:none}
+ #film{position:fixed;inset:0;touch-action:pan-x pinch-zoom;overscroll-behavior:none}
+ #film .reel{height:100dvh}
+ #film .reel[hidden]{display:none}
+ #film nav button:disabled{opacity:.55;cursor:default;background:none}
+ #film .meta span:first-child{max-width:60%}
+ #film .screen{height:100dvh;position:relative;padding:80px 5% 16px;display:grid;grid-template-rows:1fr auto auto;gap:16px}
  .scene{display:grid;grid-template-columns:45% 55%;align-items:center;position:relative;border:3px solid;overflow:hidden;border-radius:26px;box-shadow:0 5px #242337;isolation:isolate}
  .scene:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(#2423372b 1px,transparent 1.4px) 0 0/9px 9px;mask-image:linear-gradient(110deg,transparent 30%,black)}
  .copy{position:relative;z-index:2;padding:0 0 0 10%}
@@ -440,20 +445,50 @@ textarea{margin-top:12px;width:100%;font:18px/1.45 Arial;border:1px solid #86859
  const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x));
  const color=(a,b,t)=>'rgb('+[1,3,5].map(k=>Math.round(parseInt(a.slice(k,k+2),16)*(1-t)+parseInt(b.slice(k,k+2),16)*t)).join(',')+')';
  const make=(tag,cls,parent)=>{const e=document.createElement(tag);e.className=cls;parent.append(e);return e};
- let current=0,cinema=false;
+ let current=0,cinema=false,chapter=0,progress=0,unlocked=0;
+ let lastWheel=-Infinity,gesture=0,blocked=-1,travel=0,edgeTravel=0;
+ function setScene(index,value){
+  chapter=index;progress=clamp(value);blocked=gesture;
+  render()
+ }
  function jump(num){
-  const n=Math.max(0,Math.min(14,num)),r=reels[Math.floor(n/5)];current=n;
-  const y=r.box.offsetTop+(r.box.offsetHeight-r.page.offsetHeight)*((n%5+.45)/5);
-  window.scrollTo({top:n===0?0:y,behavior:'instant'})
+  const n=Math.max(0,Math.min(14,num)),target=Math.floor(n/5);
+  if(target>chapter&&progress<1){setScene(chapter,1);return}
+  if(target>unlocked)return;
+  setScene(target,n%5===4?(chapter!==target||current===n?1:.88):n%5===0?0:(n%5+.45)/5)
+ }
+ function begin(){
+  ++gesture;travel=0;edgeTravel=0
+ }
+ function move(delta,distance,touch=false){
+  if(!cinema||!delta||blocked===gesture)return;
+  const dir=Math.sign(delta);
+  if((dir>0&&progress===1)||(dir<0&&progress===0)){
+   edgeTravel+=Math.abs(delta);
+   if(edgeTravel>=22&&chapter+dir>=0&&chapter+dir<3){
+    setScene(chapter+dir,dir>0?0:1)
+   }
+   return
+  }
+  edgeTravel=0;
+  // A single fling can finish a frame but cannot skip the rest of the story.
+  const amount=Math.min(Math.abs(delta)/distance,touch?Math.max(0,.2-travel):.2);
+  if(!amount)return;
+  travel+=amount;
+  progress=clamp(progress+dir*amount);
+  if(progress>.99999)progress=1;
+  if(progress<.00001)progress=0;
+  if(progress===0||progress===1)blocked=gesture;
+  render()
  }
  const reels=groups.map((group,j)=>{
-  const tab=make('button','',nav);tab.textContent=names[j];tab.onclick=()=>jump(5*j);
+  const tab=make('button','',nav);tab.textContent=names[j];tab.onclick=()=>{if(j<=unlocked&&j!==chapter)setScene(j,0)};
   const box=make('div','reel',film),page=make('div','screen',box);
   page.innerHTML='<div class="scene"><div class="copy"><b></b><h1></h1><p></p></div><div class="picture"></div></div><div class="rail"><button aria-label="Предыдущий кадр">←</button><div class="frames"></div><output></output><button aria-label="Следующий кадр">→</button></div><div class="meta"><span></span><span>Вымышленная история · Создано с помощью ИИ</span></div>';
   const q=s=>page.querySelector(s),scene=q('.scene'),pic=q('.picture'),text=q('p'),label=q('b'),out=q('output'),hint=q('.meta span');
   q('h1').textContent=group.querySelector('h2').lastChild.textContent;
   const [prev,next]=page.querySelectorAll('.rail>button');
-  prev.onclick=()=>jump(current-1);next.onclick=()=>jump(current===14?0:current+1);
+  prev.onclick=()=>jump(current-1);next.onclick=()=>jump(current===14&&progress===1?0:current+1);
   const frames=[...group.querySelectorAll('.panel')].map((panel,k)=>{
    const btn=make('button','',q('.frames')),name=panel.querySelector('b').textContent;
    btn.setAttribute('aria-label',name);btn.title=name;btn.onclick=()=>jump(j*5+k);
@@ -470,15 +505,18 @@ textarea{margin-top:12px;width:100%;font:18px/1.45 Arial;border:1px solid #86859
   });
   let shown=-1;
   function paint(progress){
-   const x=clamp(progress)*5,k=Math.min(4,Math.floor(x)),f=x-k,frame=frames[k];
+   const x=Number((clamp(progress)*5).toFixed(6)),k=Math.min(4,Math.floor(x)),f=x-k,frame=frames[k];
    if(k!==shown){
     shown=k;label.textContent=frame.name.split(' · ').pop();text.textContent=frame.txt;
     out.textContent='Кадр '+(k+1)+' / 5';
-    hint.textContent=j===2&&k===4?'Конец истории · ↻ Сначала':'↓ Листай, чтобы оживить кадры';
+
     prev.disabled=j===0&&k===0;next.textContent=j===2&&k===4?'↻':'→';
     next.setAttribute('aria-label',next.textContent==='↻'?'Сначала':'Следующий кадр');
     frames.forEach((v,m)=>{v.svg.style.display=k===m?'block':'none';v.btn.setAttribute('aria-current',m===k)});
    }
+   hint.textContent=progress===1?(j===2?'Конец · ↻ Сначала':'↓ Ещё раз вниз — «'+names[j+1]+'»'):'↓ Листай, чтобы оживить кадры';
+   next.textContent=j===2&&progress===1?'↻':'→';
+   next.setAttribute('aria-label',next.textContent==='↻'?'Сначала':progress===1?'Следующая история':k===4?'Завершить кадр':'Следующий кадр');
    frames.forEach((v,m)=>v.btn.style.setProperty('--progress',clamp(x-m)));
    const edge=k>0&&f<.13?smooth(f/.13):k<4&&f>.87?smooth((1-f)/.13):1;
    const near=f<.5?frames[k-1]:frames[k+1];
@@ -504,29 +542,49 @@ textarea{margin-top:12px;width:100%;font:18px/1.45 Arial;border:1px solid #86859
  });
  function render(){
   if(!cinema)return;
-  for(let j=0;j<3;j++){
-   const {box,page,paint}=reels[j],top=box.getBoundingClientRect().top,h=page.offsetHeight;
-   const t=clamp(-top/(box.offsetHeight-h));
-   if(top<h&&top+box.offsetHeight>0)paint(t);
-   if(top<=h/2&&top+box.offsetHeight>h/2)current=j*5+Math.min(4,Math.floor(5*t))
-  }
-  reels.forEach(({tab,page},j)=>{const active=j===Math.floor(current/5);tab.setAttribute('aria-current',active);page.inert=!active})
+  current=chapter*5+Math.min(4,Math.floor(progress*5));
+  if(progress===1)unlocked=Math.max(unlocked,Math.min(2,chapter+1));
+  reels.forEach(({box,tab,paint},j)=>{
+   box.hidden=j!==chapter;tab.disabled=j>unlocked;
+   tab.setAttribute('aria-current',j===chapter);
+   if(j===chapter)paint(progress)
+  })
  }
  const small=matchMedia('(max-height:575px) and (orientation:portrait), (max-height:340px), (max-width:640px) and (orientation:landscape)');
  function switchMode(on,n){
   cinema=on&&!small.matches;document.body.classList.toggle('cinema',cinema);
   (cinema?$('#film header'):$('#summary header')).append(mode);
   mode.hidden=small.matches;mode.style.display=small.matches?'none':'block';mode.textContent=cinema?'Все кадры':'С прокруткой';
-  if(cinema){jump(n);render()}else if(n)groups[Math.floor(n/5)].scrollIntoView({behavior:'instant'})
+  if(cinema){window.scrollTo({top:0,behavior:'instant'});render()}
+  else if(n)groups[Math.floor(n/5)].scrollIntoView({behavior:'instant'})
  }
  mode.onclick=()=>switchMode(!cinema,cinema?current:0);
  small.onchange=()=>switchMode(!small.matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches,current);
- let queued=false;
- function schedule(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;render()})}}
- addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule);
- addEventListener('keydown',e=>{if(!cinema||e.altKey||e.ctrlKey||e.metaKey)return;
- if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();jump(current+(e.key==='ArrowRight'?1:-1))}});
- switchMode(!matchMedia('(prefers-reduced-motion: reduce)').matches,Math.max(0,groups.findIndex(g=>'#'+g.id===location.hash))*5);
+ let wheelDir=0,touchY=null;
+ window.addEventListener('wheel',e=>{
+  if(!cinema||e.ctrlKey||e.metaKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+  e.preventDefault();
+  const now=performance.now(),dir=Math.sign(e.deltaY);
+  if(now-lastWheel>160||wheelDir!==dir)begin();
+  lastWheel=now;wheelDir=dir;
+  move(e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?600:1),1450)
+ },{passive:false});
+ film.addEventListener('touchstart',e=>{
+  touchY=e.touches.length===1?e.touches[0].clientY:null;begin()
+ },{passive:true});
+ film.addEventListener('touchmove',e=>{
+  if(touchY===null||e.touches.length!==1)return;
+  const y=e.touches[0].clientY;
+  move(touchY-y,Math.min(1500,innerHeight*1.35),true);touchY=y
+ },{passive:true});
+ for(const type of ['touchend','touchcancel'])film.addEventListener(type,()=>touchY=null);
+ addEventListener('keydown',e=>{
+  if(!cinema||e.altKey||e.ctrlKey||e.metaKey||e.key===' '&&e.target.closest('button'))return;
+  const dir=['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)?1:['ArrowLeft','ArrowUp','PageUp'].includes(e.key)?-1:0;
+  if(!dir)return;
+  e.preventDefault();if(!e.repeat)jump(current+dir)
+ });
+ switchMode(!matchMedia('(prefers-reduced-motion: reduce)').matches,0);
 })();
 </script>
 </body></html>
