@@ -137,6 +137,26 @@ textarea{margin-top:12px;width:100%;font:18px/1.45 Arial;border:1px solid #86859
  #summary .panel p{margin:8px 7px 16px;font-size:11pt;padding:8px;box-shadow:none}
  #summary .panel b{font-size:10pt}
 }
+
+#checks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#notes #checks button{padding:10px 15px;border-color:#aaa}
+#checks .here{background:var(--accent)}
+#notes #final{margin-left:auto;background:#242337;color:white}
+#notes #save{margin:0}
+#notes #review{font-size:16px;margin:12px 0 18px}
+#notes #review:empty{display:none}
+#notes .entry label{line-height:1.35}
+@media(max-width:670px){#notes #checks button{font-size:14px;padding:8px}#notes #final{margin:0}}
+@media screen{
+ body.reader #summary{display:block;width:min(1100px,93%);margin:0 auto}
+ .reader header{gap:16px;flex-wrap:wrap}
+ .reader a{font-weight:bold;color:inherit;text-underline-offset:5px;font-size:16px;margin-right:14px}
+ .reader section{padding:24px 0 45px;border-top:3px solid;scroll-margin:10px}
+ .reader .strip p{min-height:0;max-width:none;line-height:1.4;margin:16px 12px 18px;padding:13px;font-size:18px;white-space:pre-wrap;overflow-wrap:anywhere;border:2px solid;background:#fff;border-radius:20px;box-shadow:2px 3px #242337}
+ .reader h2{font-size:clamp(28px,4vw,47px)}
+ .reader h2 span{color:#65637e;font-size:60%;vertical-align:middle;margin-right:12px}
+}
+@media print{#summary header{display:none}#summary .panel p{font-size:11pt}#summary .strip{margin-top:16px}}
 </style>
 <main>
 <header><strong>Три паузы</strong><nav aria-label="Практики"><button>Тело</button><button>Мысли</button><button>Сон</button></nav></header>
@@ -186,8 +206,8 @@ textarea{margin-top:12px;width:100%;font:18px/1.45 Arial;border:1px solid #86859
 <div id="overview"></div>
 <div id="journal">
 <div class="heading"><h2>Мой опыт в кадрах</h2><div id="stripControls"><button id="replay">↻ Повторить</button><button id="edit">Заполнить</button></div></div>
-<p class="hint" id="guide"></p><div id="fields"></div>
-<div class="tools"><button id="continue"></button><button id="print" class="link">Печать / PDF</button><button class="dark" id="save">Скачать HTML ↓</button></div>
+<a href="persik.html" target="_blank" rel="noopener">Пример комикса · Вымышленные истории Персика</a><p class="hint" id="guide"></p><div id="checks" aria-label="Заполненные кадры"></div><div id="fields"></div>
+<div id="review" role="status"></div><div class="tools"><button id="continue"></button><button id="print" class="link">Печать / PDF</button><button id="save">Черновик ↓</button><button id="final">Скачать для показа ↓</button></div>
 <p class="hint" id="privacy"></p>
 </div></div>
 </main>
@@ -246,8 +266,11 @@ const storageKey='tri-pauzy-v1';
 if(!embedded)try{answers=JSON.parse(sessionStorage.getItem(storageKey))||answers}catch{}
 function el(tag,text){const node=document.createElement(tag);node.textContent=text;return node}
 function updateStatus(){
- let count=answers.filter(row=>row.every(x=>x.trim())).length;
- $('#privacy').textContent='Заполнено практик — '+count+' из 3. '+(embedded?'Изменения останутся в новой скачанной копии.':'Ответы остаются в этой вкладке. Скачай копию до закрытия страницы.')+' HTML содержит все ответы и анимации. В PDF войдут все три комикса без анимации.';
+ const counts=answers.map(row=>row.filter(x=>x.trim()).length);
+ const count=counts.filter(x=>x===5).length;
+ [...$('#checks').children].forEach((b,k)=>b.textContent=tabs[k].textContent+' '+counts[k]+'/5');
+ $('#review').textContent=count===3?'Все кадры заполнены. Проверь каждую историю. Понятно ли, что именно изменилось и почему ты сделал такой вывод?':'';
+ $('#privacy').textContent='Заполнено практик — '+count+' из 3. '+(embedded?'Изменения останутся в новой скачанной копии.':'Ответы остаются в этой вкладке. Скачай копию до закрытия страницы.')+' Черновик можно редактировать. Версия для показа содержит только три комикса с твоими репликами. Сайт их не публикует.';
 }
 function entry(k){
  const wrap=el('div','');wrap.className='entry';
@@ -311,6 +334,10 @@ function editor(){
  const form=el('div','');labels.forEach((_,k)=>form.append(entry(k)));return form
 }
 function journal(){
+ $('#checks').replaceChildren(...titles.map((title,k)=>{
+ const b=el('button','');b.title=title;if(k===i)b.className='here';
+ b.onclick=()=>{select(k);play(false);$('#journal').scrollIntoView()};return b
+ }));
  panelWatch.disconnect();
  $('#replay').hidden=editing||reduced.matches;
  $('#guide').textContent=editing?'Одна короткая реплика на каждый кадр. Пиши своими словами.':answers[i].every(x=>x.trim())?titles[i]:'Вопросы в облачках заменятся твоими ответами. Для этого нажми «Заполнить».';
@@ -332,13 +359,49 @@ $('#save').onclick=()=>{
  root.querySelector('#data').textContent=JSON.stringify(answers).replaceAll('<','\u005c'+'u003c');
  root.querySelector('#fields').replaceChildren();root.querySelector('#summary').replaceChildren();
  const url=URL.createObjectURL(new Blob(['<!doctype html>',root.outerHTML],{type:'text/html;charset=utf-8'}));
+ const a=el('a','');a.href=url;a.download='tri-pauzy-draft.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+};
+function stories(){
+ const out=el('div','');out.id='summary';
+ const bar=el('header',''),links=el('nav','');
+ bar.append(el('strong','Три паузы'),links);out.append(bar);
+ titles.forEach((title,k)=>{
+  const page=el('section','');page.id='story'+k;
+  const link=el('a',tabs[k].textContent);link.href='#'+page.id;links.append(link);
+  const h=el('h2',title);h.prepend(el('span','0'+(k+1)+' / 03 '));
+  page.append(h,comic(k,true));out.append(page)
+ });
+ return out
+}
+function ready(){
+ for(let k=0;k<3;k++){
+  const m=answers[k].findIndex(x=>!x.trim());
+  if(m!==-1){
+   editing=true;select(k);play(false);
+   $('#review').textContent='Пока пусто — '+titles[k]+', «'+labels[m]+'».';
+   const field=$('#field'+m);field.focus({preventScroll:true});field.scrollIntoView({block:'center'});return false
+  }
+ }
+ return true
+}
+function animateReader(){
+ if('IntersectionObserver' in window){
+  const watch=new IntersectionObserver(items=>items.forEach(e=>{if(e.isIntersecting)e.target.classList.add('live')}));
+  document.querySelectorAll('.panel').forEach(p=>watch.observe(p))
+ }
+}
+$('#final').onclick=()=>{
+ if(!ready())return;
+ const doc=document.implementation.createHTMLDocument('Три паузы · Мой опыт');
+ doc.documentElement.lang='ru';
+ doc.head.prepend(el('meta',''));doc.head.firstChild.setAttribute('charset','utf-8');
+ doc.head.append($('meta[name=viewport]').cloneNode(),$('style').cloneNode(true));
+ doc.body.className='reader';doc.body.append(stories(),el('script','('+animateReader.toString()+')()'));
+ const url=URL.createObjectURL(new Blob(['<!doctype html>',doc.documentElement.outerHTML],{type:'text/html;charset=utf-8'}));
  const a=el('a','');a.href=url;a.download='tri-pauzy.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
 };
-window.onbeforeprint=()=>{$('#summary').replaceChildren(...titles.map((title,k)=>{
- const page=el('section','');page.append(el('h2',title),el('p',scenes[k][3].join(' ')));
- page.append(comic(k,true));return page
-}))};
-$('#print').onclick=()=>window.print();
+window.onbeforeprint=()=>{$('#summary').replaceWith(stories())};
+$('#print').onclick=()=>{if(ready())window.print()};
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>e.target.classList.toggle('reveal',e.isIntersecting)));
 observer.observe($('#notes'));observer.observe($('#fields'));
 function select(k){
