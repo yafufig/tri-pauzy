@@ -51,7 +51,7 @@ footer{padding:0 0 clamp(16px,3.4vh,46px);gap:3vw}
 #next{color:var(--paper);background:var(--ink)}
 .arrows button:disabled{opacity:.3}
 .arrows button:hover:not(:disabled){background:var(--accent);color:#211d21}
-small{font-size:12px;opacity:.72;position:absolute;bottom:2.6%;left:2vw}
+
 [hidden]{display:none!important}
 @media(min-width:761px) and (max-aspect-ratio:11/10){
  h1{font-size:7vw}main{grid-template-columns:42% 58%}.copy{padding:0}nav{gap:14px}.all{font-size:13px}.chapter{gap:6px}
@@ -64,7 +64,7 @@ small{font-size:12px;opacity:.72;position:absolute;bottom:2.6%;left:2vw}
  h1{order:1;font-size:min(10vw,6.6dvh);line-height:1.1;margin:.25em 0 0;letter-spacing:-.034em}h1 br{display:none}
  #stage{order:2;flex:1;min-height:0;width:105%;margin-left:-2.5%}
  p{order:3;min-height:5.3em;font-size:clamp(16px,min(4.7vw,2.4dvh),23px);line-height:1.3;max-width:none}
- small{position:static;order:4;font-size:10px;margin:6px 0 10px}
+
  footer{display:grid;grid-template-columns:1fr auto;gap:0;padding-bottom:max(env(safe-area-inset-bottom),12px)}
  #meter{grid-row:1;grid-column:1/3;max-width:none}#meter button{height:25px}#meter button:before,#meter button:after{inset:10px 0}
  .hint{font-size:14px;gap:6px}#meter output{font-size:13px}.arrows button{width:41px}
@@ -72,10 +72,10 @@ small{font-size:12px;opacity:.72;position:absolute;bottom:2.6%;left:2vw}
 @media(max-height:560px) and (orientation:landscape){
  header{height:45px}nav{display:none}.brand{font-size:18px}h1{font-size:10vh;margin:.2em 0 .35em}p{font-size:clamp(13px,3.65vh,18px);min-height:0}
  .copy{padding:0}.chapter{font-size:12px;gap:6px}.chapter span{padding:3px 6px}
- footer{padding-bottom:4px}.arrows button{width:34px}.hint{font-size:12px}small{bottom:0;left:0;font-size:9px}
+ footer{padding-bottom:4px}.arrows button{width:34px}.hint{font-size:12px}
 }
-@media(max-height:670px) and (orientation:portrait){header{height:48px}.chapter{padding-top:7px}small{margin:8px 0 2px}p{font-size:15px}.arrows button{width:35px}}
-@media(prefers-reduced-motion:no-preference){.arrive{animation:appear .38s ease-out}@keyframes appear{from{opacity:.75;transform:translateY(2px)}}}
+@media(max-height:670px) and (orientation:portrait){header{height:48px}.chapter{padding-top:7px}p{font-size:15px}.arrows button{width:35px}}
+@media(prefers-reduced-motion:no-preference){.arrive{animation:appear .38s ease-out}@keyframes appear{from{opacity:.75;transform:translateY(0)}}}
 @media(max-width:365px){.brand{font-size:16px;white-space:nowrap}.all{font-size:12px;gap:4px;white-space:nowrap}.chapter{font-size:13px}}
 @media(max-width:760px) and (orientation:portrait){#stage{max-height:101vw}main{justify-content:space-evenly}}
 @media(max-aspect-ratio:11/10) and (min-width:761px){#stage{width:101%}}
@@ -214,7 +214,6 @@ small{font-size:12px;opacity:.72;position:absolute;bottom:2.6%;left:2vw}
 </g>
 <g id="magic"><use href="#star" x="683" y="108"/><use href="#star" transform="translate(70 292) scale(.7)"/><use href="#star" transform="translate(713 382) scale(.6)"/></g>
 </svg>
-<small>Вымышленная история о коте · Создано с помощью ИИ</small>
 </main>
 <footer>
 <div class="hint"><svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2V26M3 17l9 10 9-10"/></svg><span></span></div>
