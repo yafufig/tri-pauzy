@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Три паузы · Как справляться со стрессом</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#faf9f5;color:#242337;font:18px Arial,sans-serif}
+main{width:min(1180px,92%);margin:auto}
+header,nav,footer,.controls,.steps{display:flex;align-items:center}
+header,footer{justify-content:space-between;padding:26px 0}
+strong{font-size:27px;letter-spacing:-1.3px;display:flex;align-items:center;gap:12px}
+strong:before{content:'';width:8px;height:29px;background:currentColor;box-shadow:13px 0;border-radius:4px;transform:rotate(12deg);margin:0 16px 0 4px}
+button{color:inherit;cursor:pointer;background:transparent;border:0;border-radius:40px;padding:12px 21px;font:inherit;font-weight:bold}
+button:hover{background:#24233712}
+button:focus-visible{outline:3px solid #3171eb;outline-offset:3px}
+[aria-pressed=true],button.dark,button.dark:hover{background:#242337;color:white}
+article{border-radius:38px;overflow:hidden;background:var(--bg);display:grid;grid-template-columns:46% 54%;align-items:center;min-height:clamp(510px,68vh,720px);padding:3% 3% 3% 6%;position:relative}
+section{z-index:1}
+h1{font-size:clamp(48px,5.6vw,80px);letter-spacing:-.06em;line-height:.98;margin:0 0 26px}
+p{font-size:clamp(19px,1.7vw,24px);line-height:1.35;max-width:365px;margin:0;min-height:4.2em;letter-spacing:-.02em}
+.controls{gap:12px;margin-top:22px}
+.dark{display:flex;align-items:center;gap:12px;padding:17px 25px}
+#again{border:1.5px solid;border-radius:50%;width:55px;height:55px;padding:0;font:32px Arial}
+#art{width:100%;overflow:visible}
+.steps{gap:10px}
+.steps button{display:flex;align-items:center;gap:12px;text-align:left;font-size:16px;padding:10px}
+.steps b{border-radius:50%;border:1px solid;display:grid;place-items:center;width:34px;height:34px;flex-shrink:0}
+[aria-current=true] b{background:#242337;color:#fff}
+.steps button:not([aria-current=true]){color:#626172}
+#next{border:1px solid}
+#next span{padding-left:12px}
+#track{position:absolute;height:6px;bottom:0;left:0;background:currentColor;transform-origin:left;width:100%}
+body.night article{color:white}
+.night .dark{background:#ffe5a7;color:#242337}
+@media(max-width:850px){
+header{padding:18px 0}strong{font-size:22px}button{padding:11px 14px;font-size:16px}
+article{grid-template-columns:1fr;padding:12px 6% 25px;border-radius:26px}
+#art{grid-row:1;width:min(100%,420px);margin:auto;max-height:37vh}
+h1{font-size:clamp(37px,7vw,54px);margin-bottom:13px}p{font-size:19px;min-height:3.95em;max-width:100%}
+.controls{margin-top:12px}.steps{justify-content:space-between;width:100%;gap:0}.steps button{font-size:14px;gap:5px;padding:5px;flex-direction:column;text-align:center;flex:1}
+footer{flex-direction:column;gap:15px;padding:15px 0}.dark{padding:15px 21px}#again{width:49px;height:49px}
+}
+@media(max-width:540px){header{flex-direction:column;gap:12px;padding:15px 0 10px}nav{width:100%;justify-content:center}nav button{flex:1;padding:10px 5px}#art{max-height:32vh}h1{font-size:clamp(34px,9vw,46px)}}
+</style>
+<main>
+<header><strong>Три паузы</strong><nav aria-label="Практики"><button>Тело</button><button>Мысли</button><button>Сон</button></nav></header>
+<article>
+<section><h1></h1><p aria-live="polite"></p>
+<div class="controls"><button id="play" class="dark"></button><button id="again" aria-label="Сначала" title="Сначала">↻</button></div></section>
+<svg id="art" viewBox="0 0 520 470" role="img" aria-label="Кот показывает шаги упражнения" fill="none" stroke="#242337" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<path id="star" d="M0 -21 Q2 -2 17 0 Q2 2 0 21 Q-2 2 -17 0 Q-2 -2 0 -21" fill="#ffef93" stroke-width="3"/>
+<g id="arrow"><path d="M0 0v-52m-15 16 15-16 15 16"/></g>
+</defs>
+<ellipse cx="264" cy="413" rx="211" ry="19" fill="#242337" opacity=".14" stroke="none"/>
+<g id="sky">
+<path fill="#ffe397" d="M95 32a51 51 0 1 0 42 79Q74 117 95 32Z"/>
+<use href="#star" x="202" y="52"/><use href="#star" x="444" y="76"/>
+<use href="#star" x="342" y="28"/><use href="#star" x="456" y="240"/>
+</g>
+<g id="cat">
+<path id="tail" d="M360 384Q486 402 467 307Q459 275 434 288Q420 294 425 320Q431 349 358 340" fill="#ff9957"/>
+<path id="body" fill="#ff9957"/>
+<path fill="#fff1cd" stroke="none" d="M161 399Q173 261 256 268Q349 269 361 400Z"/>
+<g id="face">
+<path fill="#ff9957" d="M133 174Q126 130 140 70Q145 49 164 61L219 102Q260 94 300 102L359 61Q377 50 381 75Q392 131 385 175C441 258 370 304 260 304S76 256 133 174Z"/>
+<path fill="#ffbdaf" stroke="none" d="M153 138L158 83L194 114ZM325 114L361 83L367 139Z"/>
+<path stroke="#d86535" stroke-width="13" d="M231 106l6 19m24-22v29m29-26-6 19"/>
+<g fill="#ff7970" stroke="none"><ellipse cx="166" cy="230" rx="23" ry="11"/><ellipse cx="354" cy="230" rx="23" ry="11"/></g>
+<path id="eyes" stroke-width="8"/>
+<path fill="#242337" d="M251 217Q260 214 269 217L260 225Z"/>
+<path d="M260 225q-9 19-25 7m25-7q9 19 25 7M132 222l-52-12m53 30-56 12m311-30 52-12m-53 30 56 12" stroke-width="4"/>
+</g>
+<g fill="#ff9957"><path id="left"/><use href="#left" transform="translate(520) scale(-1 1)"/></g>
+<path d="M170 407v-12m20 12v-12m160 12v-12m-20 12v-12" stroke-width="4"/>
+</g>
+<g id="motion"><use href="#arrow" transform="translate(55 326)"/><use href="#arrow" transform="translate(465 326)"/></g>
+<g id="spark"><use href="#star" x="75" y="126"/><use href="#star" x="447" y="146"/><use href="#star" transform="translate(414 70) scale(.6)"/></g>
+<g id="bubble"><path fill="#fffefa" d="M87 10H433Q485 10 485 62T433 114H277L243 143L245 114H87Q35 114 35 62T87 10Z"/>
+<text id="phrase" x="260" y="72" font-size="29" font-weight="bold" text-anchor="middle" fill="#242337" stroke="none"></text></g>
+<g id="bed"><path fill="#b3a5ff" d="M72 363Q128 335 257 361Q390 333 448 363Q493 429 434 431H86Q35 427 72 363Z"/>
+<path d="M111 393q14-5 20-6m258 0 20 6" stroke="#7660c8"/></g>
+<g id="book"><path fill="#ffdb72" d="M260 333Q173 289 65 323L88 436Q190 414 260 445Q330 414 432 436L455 323Q347 289 260 333Z"/><path d="M260 333V443"/></g>
+<text id="zz" x="357" y="122" fill="#ffe9af" stroke="none" font-size="45" font-weight="bold">z Z</text>
+</svg><div id="track"></div>
+</article>
+<footer><div class="steps"><button></button><button></button><button></button></div><button id="next"></button></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s), tabs=[...document.querySelectorAll('nav button')], steps=[...document.querySelectorAll('.steps button')];
+const scenes=[
+['#d7ceff','Расслабь плечи',['Напряжение','Расслабление','Проверка'],['Слегка подними плечи к ушам. Заметь, где напряглись мышцы.','Медленно опусти плечи. Дай рукам свободно повиснуть.','Сравни ощущения в плечах до и после. Где ещё осталось напряжение?']],
+['#bde9dc','Проверь мысль',['Прогноз','Факт','Действие'],['Поймай тревожную мысль. Что именно ты предсказываешь?','Что известно точно? До сдачи ещё сутки, осталось две задачи.','Выбери одно действие, которое можешь сделать прямо сейчас.']],
+['#353461','Дай себе отдых',['Усталость','Пауза','Сон'],['Читаешь одну строку по кругу? Заметь, что внимание ускользает.','Если к вечеру клонит в сон, отметь, где остановился, и закрой книгу.','Отложи учёбу до утра. После сна проверь, легче ли сосредоточиться.']]
+];
+let i=0,time=0,last=0,phase=-1,running=false;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)'),duration=5500;
+function attr(id,key,val){$('#'+id).setAttribute(key,val)}
+function tr(id,v){attr(id,'transform',v)}
+function visible(id,v){$('#'+id).style.display=v?'':'none'}
+function draw(){
+ const n=Math.min(2,Math.floor(time/duration)),f=time/duration-n,ease=x=>(1-Math.cos(Math.PI*Math.min(1,x)))/2;
+ if(n!==phase){
+ phase=n;$('p').textContent=scenes[i][3][n];steps.forEach((b,k)=>b.setAttribute('aria-current',k===n));
+ $('#phrase').textContent=['Я точно не успею!','24 часа · 2 задачи','Начну с первой'][n];
+ }
+ const u=reduced.matches?1:ease(f*1.7),v=Math.sin(time/650),lift=i===0?(n===0?u:n===1?1-u:0):0;
+ const sleepy=i===2,closed=sleepy&&n===2||i===0&&n>0;
+ tr('cat',i===1?'translate(52 90) scale(.8)':sleepy?'translate(39 71) scale(.85)':'translate(0 0)');
+ tr('face','translate(0 '+(sleepy?22+32*n+v*4:lift*12+v*3)+')');
+ attr('eyes','d',closed?'M177 199q20 23 40 0m86 0q20 23 40 0':sleepy||i===1&&n===0?'M178 192l37 9-37 8M342 192l-37 9 37 8':'M198 191v17m124-17v17');
+ const y=275-lift*92;
+ attr('body','d',`M122 408Q68 410 85 ${y+52} Q104 ${y-32} 173 ${y}L345 ${y}Q416 ${y-32} 435 ${y+52}Q452 410 398 408Z`);
+ attr('left','d',`M115 ${y+37}Q97 405 158 408H201Q241 408 209 364L195 331`);
+ tr('tail','rotate('+v*5+' 355 362)');
+ visible('motion',i===0&&n<2);tr('motion',n===0?'translate(0 '+(-38*u)+')':'translate(0 '+(585+35*u)+') scale(1 -1)');
+ visible('sky',sleepy);visible('bed',sleepy);visible('book',sleepy&&n<2);attr("book","opacity",n===1?1-u:1);visible('zz',sleepy&&n===2);
+ tr('book','translate(0 '+(n===1?110*u:0)+')');tr('zz','translate(0 '+v*10+')');
+ visible('spark',!sleepy&&i!==1);tr('spark','translate(0 '+v*7+')');
+ visible('bubble',i===1);tr('bubble','translate(0 '+(1-u)*-10+')');
+ $('#track').style.transform='scaleX('+time/(duration*3)+')'
+}
+function play(on){running=on;$('#play').textContent=on?'Ⅱ　Пауза':time>=3*duration?'↻　Ещё раз':'▶　Смотреть';last=performance.now()}
+function select(k){
+ i=k;time=0;phase=-1;document.body.classList.toggle('night',i===2);
+ const [bg,title,labels]=scenes[i];$('article').style.setProperty('--bg',bg);$('h1').textContent=title;
+ tabs.forEach((b,j)=>{b.setAttribute('aria-pressed',j===i);steps[j].innerHTML='<b>'+(j+1)+'</b>'+labels[j]});
+ $('#next').innerHTML=tabs[(i+1)%3].textContent+' <span>→</span>';play(!reduced.matches);draw()
+}
+tabs.forEach((b,k)=>{b.onclick=()=>select(k);steps[k].onclick=()=>{time=(k+.7)*duration;play(false);draw()}});
+$('#next').onclick=()=>select((i+1)%3);$('#again').onclick=()=>{time=0;play(true);draw()};
+$('#play').onclick=()=>{if(time>=duration*3)time=0;play(!running);draw()};
+function frame(now){if(running&&!document.hidden){time=Math.min(duration*3,time+Math.max(0,now-last));draw();if(time>=duration*3)play(false)}last=now;requestAnimationFrame(frame)}
+document.addEventListener('visibilitychange',()=>last=performance.now());
+select(0);requestAnimationFrame(frame)
+</script>
+</html>
