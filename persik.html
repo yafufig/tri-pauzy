@@ -1,590 +1,342 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Три паузы · Приключения Персика</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Три паузы Персика · Интерактивный комикс</title>
+<style>
+@font-face{font-family:Onest;src:url(type/onest-cyrillic-wght-normal.woff2);font-weight:100 900;unicode-range:U+0400-052F;font-display:swap}
+@font-face{font-family:Onest;src:url(type/onest-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;background:#faf9f5;color:#242337;font:18px Arial,sans-serif}
-main{width:min(1180px,92%);margin:auto}
-header,nav,footer,.controls,.steps{display:flex;align-items:center}
-header,footer{justify-content:space-between;padding:26px 0}
-strong{font-size:27px;letter-spacing:-1.3px;display:flex;align-items:center;gap:12px}
-strong:before{content:'';width:8px;height:29px;background:currentColor;box-shadow:13px 0;border-radius:4px;transform:rotate(12deg);margin:0 16px 0 4px}
-button{color:inherit;cursor:pointer;background:transparent;border:0;border-radius:40px;padding:12px 21px;font:inherit;font-weight:bold}
-button:hover{background:#24233712}
-button:focus-visible{outline:3px solid #3171eb;outline-offset:3px}
-[aria-pressed=true],button.dark,button.dark:hover{background:#242337;color:white}
-article{border-radius:38px;overflow:hidden;background:var(--bg);display:grid;grid-template-columns:46% 54%;align-items:center;min-height:clamp(510px,68vh,720px);padding:3% 3% 3% 6%;position:relative}
-section{z-index:1}
-h1{font-size:clamp(48px,5.6vw,80px);letter-spacing:-.06em;line-height:.98;margin:0 0 26px}
-p{font-size:clamp(19px,1.7vw,24px);line-height:1.35;max-width:365px;margin:0;min-height:4.2em;letter-spacing:-.02em}
-.controls{gap:12px;margin-top:22px}
-.dark{display:flex;align-items:center;gap:12px;padding:17px 25px}
-#again{border:1.5px solid;border-radius:50%;width:55px;height:55px;padding:0;font:32px Arial}
-#art{width:100%;overflow:visible}
-.steps{gap:10px}
-.steps button{display:flex;align-items:center;gap:12px;text-align:left;font-size:16px;padding:10px}
-.steps b{border-radius:50%;border:1px solid;display:grid;place-items:center;width:34px;height:34px;flex-shrink:0}
-[aria-current=true] b{background:#242337;color:#fff}
-.steps button:not([aria-current=true]){color:#626172}
-#next{border:1px solid}
-#next span{padding-left:12px}
-#track{position:absolute;height:6px;bottom:0;left:0;background:currentColor;transform-origin:left;width:100%}
-body.night article{color:white}
-.night .dark{background:#ffe5a7;color:#242337}
-@media(max-width:850px){
-header{padding:18px 0}strong{font-size:22px}button{padding:11px 14px;font-size:16px}
-article{grid-template-columns:1fr;padding:12px 6% 25px;border-radius:26px}
-#art{grid-row:1;width:min(100%,420px);margin:auto;max-height:37vh}
-h1{font-size:clamp(37px,7vw,54px);margin-bottom:13px}p{font-size:19px;min-height:3.95em;max-width:100%}
-.controls{margin-top:12px}.steps{justify-content:space-between;width:100%;gap:0}.steps button{font-size:14px;gap:5px;padding:5px;flex-direction:column;text-align:center;flex:1}
-footer{flex-direction:column;gap:15px;padding:15px 0}.dark{padding:15px 21px}#again{width:49px;height:49px}
+:root{--ink:#221e24;--paper:#fff4d9;--accent:#fa5a32}
+body{margin:0;color:var(--ink);background:var(--paper);font:500 18px Onest,Arial,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pinch-zoom}
+@media(prefers-reduced-motion:no-preference){body{transition:background .38s}}
+body:after{content:'';position:fixed;inset:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 170 170' xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.79' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' d='M0 0H170V170H0z'/%3E%3C/svg%3E");opacity:.14;mix-blend-mode:multiply}
+button,a{font:inherit;color:inherit;background:none;border:0;text-decoration:none;padding:0;cursor:pointer}
+button:disabled{cursor:default}
+button:focus-visible,a:focus-visible{outline:3px dashed var(--accent);outline-offset:4px}
+#page{width:min(92%,1720px);height:100dvh;margin:auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header,footer,.brand,.arrows,nav,.chapter,.hint,.all{display:flex;align-items:center}
+header,footer{justify-content:space-between}
+header{height:clamp(72px,11vh,116px);border-bottom:2px solid}
+.brand{font-size:clamp(20px,1.9vw,34px);font-weight:840;letter-spacing:-.04em;gap:11px}
+.brand svg{width:1.75em}
+nav{gap:2.6vw;font-size:clamp(14px,1.18vw,21px);font-weight:700}
+nav button{display:flex;align-items:center;gap:8px;white-space:nowrap;position:relative}
+nav button:disabled{opacity:.55}
+nav button[aria-current=true]:before{content:'';display:block;width:10px;height:10px;background:var(--accent);border-radius:100%}
+.all{gap:10px;font-size:15px;font-weight:650}
+.all:hover{text-decoration:underline}
+main{position:relative;display:grid;grid-template-columns:41% 59%;align-items:center}
+.copy{position:relative;z-index:1;padding-left:2vw;pointer-events:none}
+.chapter{font-size:clamp(14px,1.28vw,23px);gap:14px;font-weight:650;letter-spacing:-.025em}
+.chapter span{background:var(--ink);color:var(--paper);font-size:.87em;padding:6px 12px;border-radius:20px;letter-spacing:0;font-variant-numeric:tabular-nums}
+h1{font-size:clamp(50px,min(7.7vw,13.3vh),148px);font-weight:840;letter-spacing:-.034em;line-height:.91;margin:.32em 0 .45em}
+h1 em{font-style:normal;position:relative;white-space:nowrap}
+h1 svg{position:absolute;width:103%;left:-1%;bottom:-.04em;height:.15em;overflow:visible}
+p{font-size:clamp(18px,min(1.7vw,3.2vh),32px);max-width:31ch;line-height:1.36;letter-spacing:-.028em;min-height:5.5em;margin:0}
+#stage{width:105%;margin-left:-3%;height:100%;min-height:0;overflow:hidden}
+footer{padding:0 0 clamp(16px,3.4vh,46px);gap:3vw}
+.hint{font-weight:700;gap:12px;font-size:clamp(14px,1.22vw,22px)}
+.hint svg{width:22px}
+#meter{display:flex;flex:1;max-width:48%;gap:7px;align-items:center}
+#meter button{height:44px;flex:1;position:relative}
+#meter button:before,#meter button:after{content:'';position:absolute;inset:19px 0;background:var(--ink);opacity:.16;border-radius:5px}
+#meter button:after{opacity:1;background:var(--accent);transform-origin:left;transform:scaleX(var(--x))}
+#meter button[aria-current=true]:before{opacity:.38}
+#meter output{font-size:15px;font-weight:750;margin-left:12px;font-variant-numeric:tabular-nums}
+.arrows{gap:10px}
+.arrows button{width:clamp(46px,4.2vw,72px);aspect-ratio:1;border:2px solid var(--ink);display:grid;place-items:center;border-radius:50%}
+.arrows svg{width:55%}
+#next{color:var(--paper);background:var(--ink)}
+.arrows button:disabled{opacity:.3}
+.arrows button:hover:not(:disabled){background:var(--accent);color:#211d21}
+small{font-size:12px;opacity:.72;position:absolute;bottom:2.6%;left:2vw}
+[hidden]{display:none!important}
+@media(min-width:761px) and (max-aspect-ratio:11/10){
+ h1{font-size:7vw}main{grid-template-columns:42% 58%}.copy{padding:0}nav{gap:14px}.all{font-size:13px}.chapter{gap:6px}
 }
-@media(max-width:540px){header{flex-direction:column;gap:12px;padding:15px 0 10px}nav{width:100%;justify-content:center}nav button{flex:1;padding:10px 5px}#art{max-height:32vh}h1{font-size:clamp(34px,9vw,46px)}}
-
-:root{--accent:#d7ceff}
-html{scroll-behavior:smooth}
-#notes{margin:18px 0 70px;border-top:2px solid;padding-top:32px}
-h2{font-size:clamp(29px,4vw,48px);letter-spacing:-.05em;margin:0}
-#notes h3{margin:0;font-size:23px;letter-spacing:-.03em}
-#notes p{font-size:18px;max-width:65ch;min-height:0;line-height:1.55;margin:9px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-#notes a{color:inherit;text-underline-offset:5px}
-#overview,.pair,.heading,.tools{display:flex;gap:22px;align-items:center;justify-content:space-between}
-#overview{margin:24px 0 44px;align-items:stretch}
-#overview div{flex:1;border-top:6px solid var(--accent);padding:18px 0 0}
-#overview b{font-size:21px}
-#overview div.active{border-color:#242337}
-#notes button{border:1.5px solid;font-size:16px}
-#journal{border-radius:26px;background:#fff;padding:clamp(18px,4vw,44px)}
-#journal h2{font-size:34px}
-.entry{margin:26px 0;min-width:0}
-.entry label{display:block;font-weight:bold;font-size:20px}
-.pair{align-items:stretch}
-.pair .entry{flex:1;background:#f1f0eb;border-radius:20px;padding:24px;margin:0}
-.pair .entry:last-child{background:var(--accent)}
-.pair svg{width:45px;align-self:center;flex:none}
-textarea{margin-top:12px;width:100%;font:18px/1.45 Arial;border:1px solid #868590;border-radius:12px;padding:14px;resize:vertical;min-height:110px}
-#notes .hint,#notes small{color:#605f70;font-size:16px;line-height:1.45}
-.tools{border-top:1px solid #ccc;padding-top:22px;justify-content:flex-start;flex-wrap:wrap}
-#notes .dark{border:none}
-#save{margin-left:auto}
-#notes .link{border:none;text-decoration:underline;text-underline-offset:4px;padding:10px 0}
-#summary{display:none}
-@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@keyframes line{from{stroke-dashoffset:95}to{stroke-dashoffset:0}}
-@media(prefers-reduced-motion:no-preference){
- .reveal .entry,.reveal #overview div,article section p.enter{animation:rise .45s backwards}
- .reveal .pair .entry:last-child,.reveal #overview div:last-child{animation-delay:.38s}
- .reveal .pair path{stroke-dasharray:95;animation:line .5s .14s backwards}
- .reveal #overview div:nth-child(2){animation-delay:.18s}
- #overview div{transition:border-color .4s}
- article{transition:background .45s}
+@media(max-width:760px) and (orientation:portrait){
+ #page{width:90%}header{height:62px}.brand{font-size:20px;gap:7px}.all{font-size:13px;gap:6px}nav{display:none}
+ main{display:flex;flex-direction:column;justify-content:center;align-items:stretch}
+ .copy{display:contents}.chapter{order:0;padding:14px 0 0;font-size:14px;gap:10px}
+ .chapter span{font-size:12px;padding:4px 10px}
+ h1{order:1;font-size:min(10vw,6.6dvh);line-height:1.1;margin:.25em 0 0;letter-spacing:-.034em}h1 br{display:none}
+ #stage{order:2;flex:1;min-height:0;width:105%;margin-left:-2.5%}
+ p{order:3;min-height:5.3em;font-size:clamp(16px,min(4.7vw,2.4dvh),23px);line-height:1.3;max-width:none}
+ small{position:static;order:4;font-size:10px;margin:6px 0 10px}
+ footer{display:grid;grid-template-columns:1fr auto;gap:0;padding-bottom:max(env(safe-area-inset-bottom),12px)}
+ #meter{grid-row:1;grid-column:1/3;max-width:none}#meter button{height:25px}#meter button:before,#meter button:after{inset:10px 0}
+ .hint{font-size:14px;gap:6px}#meter output{font-size:13px}.arrows button{width:41px}
 }
-@media(max-width:740px){
- #overview,.pair,.heading{flex-direction:column;align-items:stretch;gap:13px}
- #overview div{padding:9px 0 0;border-width:4px}
- #notes{margin-top:6px;padding-top:20px}
- #notes p{font-size:17px}
- .pair svg{height:28px;transform:rotate(90deg)}
- .pair .entry{padding:16px}
- .tools{gap:12px}#save{margin:0}
+@media(max-height:560px) and (orientation:landscape){
+ header{height:45px}nav{display:none}.brand{font-size:18px}h1{font-size:10vh;margin:.2em 0 .35em}p{font-size:clamp(13px,3.65vh,18px);min-height:0}
+ .copy{padding:0}.chapter{font-size:12px;gap:6px}.chapter span{padding:3px 6px}
+ footer{padding-bottom:4px}.arrows button{width:34px}.hint{font-size:12px}small{bottom:0;left:0;font-size:9px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media print{main{display:none}#summary{display:block}#summary section{break-after:page}#summary section:last-child{break-after:auto}#summary p{min-height:0;max-width:none;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14pt}#summary h2{font-size:24pt}}
-#jump{color:inherit;font-weight:bold;text-underline-offset:5px;font-size:16px;display:inline-block;margin-top:22px}
-#journal{scroll-margin:15px}
-#stripControls{display:flex;flex-wrap:wrap;gap:7px}
-#notes #stripControls button{padding:10px 15px}
-#notes #edit{background:#242337;color:white}
-.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px;margin:26px 0}
-.panel{grid-column:span 2;display:flex;flex-direction:column;position:relative;overflow:hidden;border:3px solid #242337;border-radius:12px;background-color:var(--paper);background-image:radial-gradient(#24233720 .9px,transparent 1px);background-size:7px 7px;break-inside:avoid}
-.panel:nth-child(n+4){grid-column:span 3}
-.panel b{align-self:flex-start;background:#ffe472;padding:6px 16px 6px 11px;border:solid #242337;border-width:0 2px 2px 0;border-radius:0 0 14px 0;font-size:16px}
-.panel svg{display:block;width:100%;height:clamp(142px,14vw,194px);margin-top:auto;overflow:visible}
-#notes .panel p,#summary .panel p{position:relative;background:white;border:2px solid #242337;border-radius:22px;padding:12px 16px;margin:16px 14px 17px;font-size:17px;line-height:1.32;min-height:0;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:2px 3px #242337}
-.panel p:after{content:'';position:absolute;bottom:-10px;left:46%;width:17px;height:17px;transform:skew(-22deg) rotate(45deg);background:white;border:solid #242337;border-width:0 2px 2px 0}
-#notes .panel .question{font-style:italic;color:#494861}
-@keyframes nod{0%,100%{transform:translateY(0)}45%{transform:translateY(7px) rotate(3deg)}}
-@keyframes tense{0%,35%{transform:translateY(-21px)}90%,100%{transform:translateY(0)}}
-@keyframes pop{0%{transform:scale(.3) rotate(-12deg)}60%{transform:scale(1.09)}100%{transform:scale(1)}}
-@keyframes mark{from{stroke-dashoffset:95}to{stroke-dashoffset:0}}
-@keyframes tick{to{transform:rotate(115deg)}}
-@media screen and (prefers-reduced-motion:no-preference){
- .live .head,.live .prop,.live .shoulders,.live .hand{transform-box:fill-box;transform-origin:center}
- .live .head{animation:nod 2s ease-in-out 2}
- .live .shoulders{animation:tense 3.2s ease-in-out}
- .live .prop{animation:pop .7s both}
- .live .hand{transform-origin:bottom center;animation:tick 3.5s linear forwards}
- .live .ink{stroke-dasharray:95;animation:mark 1.7s .25s backwards}
- .live p{animation:rise .55s backwards}
- @media(min-width:851px){
- .live:nth-child(2){--wait:.35s}
- .live:nth-child(3){--wait:.7s}
- .live:nth-child(4){--wait:1.05s}
- .live:nth-child(5){--wait:1.4s}
- .live p,.live .prop,.live .head,.live .shoulders{animation-delay:var(--wait,0s)}
- }
-}
-@media(max-width:850px){.strip{grid-template-columns:repeat(2,minmax(0,1fr))}.strip .panel{grid-column:span 1}.strip .panel:last-child{grid-column:1/-1}}
-@media(max-width:620px){.strip{display:flex;flex-direction:column}.panel svg{height:166px}#journal{padding:16px 10px}.controls{margin-top:5px}#jump{margin-top:12px}}
-@media print{
- @page{margin:14mm}
- #summary .strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;print-color-adjust:exact}
- #summary .panel{grid-column:span 2;border-width:2px}
- #summary .panel:nth-child(n+4){grid-column:span 3}
- #summary .panel svg{height:115px}
- #summary .panel p{margin:8px 7px 16px;font-size:11pt;padding:8px;box-shadow:none}
- #summary .panel b{font-size:10pt}
-}
-
-#checks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-#notes #checks button{padding:10px 15px;border-color:#aaa}
-#checks .here{background:var(--accent)}
-#notes #final{margin-left:auto;background:#242337;color:white}
-#notes #save{margin:0}
-#notes #review{font-size:16px;margin:12px 0 18px}
-#notes #review:empty{display:none}
-#notes .entry label{line-height:1.35}
-@media(max-width:670px){#notes #checks button{font-size:14px;padding:8px}#notes #final{margin:0}}
-@media screen{
- body.reader #summary{display:block;width:min(1100px,93%);margin:0 auto}
- .reader header{gap:16px;flex-wrap:wrap}
- .reader a{font-weight:bold;color:inherit;text-underline-offset:5px;font-size:16px;margin-right:14px}
- .reader section{padding:24px 0 45px;border-top:3px solid;scroll-margin:10px}
- .reader .strip p{min-height:0;max-width:none;line-height:1.4;margin:16px 12px 18px;padding:13px;font-size:18px;white-space:pre-wrap;overflow-wrap:anywhere;border:2px solid;background:#fff;border-radius:20px;box-shadow:2px 3px #242337}
- .reader h2{font-size:clamp(28px,4vw,47px)}
- .reader h2 span{color:#65637e;font-size:60%;vertical-align:middle;margin-right:12px}
-}
-@media print{#summary header{display:none}#summary .panel p{font-size:11pt}#summary .strip{margin-top:16px}}
-</style><style>.fiction{display:block;font: bold 16px Arial;color:#4e4966;margin:0 0 20px} @media print{.fiction{margin:0 0 8px}#summary .panel p{font-size:10pt}}</style></head><body class="reader"><div id="summary"><header><strong>Три паузы Персика</strong><nav><a href="#story0">Тело</a><a href="#story1">Мысли</a><a href="#story2">Сон</a></nav></header><section id="story0"><div class="fiction">Вымышленная история о коте · Создано с помощью ИИ</div><h2><span>01 / 03 </span>Мышечная релаксация</h2><div class="strip"><div class="panel" style="--paper: #d7ceff;"><b>1 · Ситуация</b><p>Кот Персик рисовал афишу для дворового концерта. К полуночи оставалось дорисовать один ус.</p><svg viewBox="0 0 300 184" aria-hidden="true" fill="none" stroke="#242337" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
- <circle cx="48" cy="50" r="27" fill="#fff"></circle><path class="hand" d="M48 50V30"></path><path d="M48 50l14 5"></path>
- <g transform="translate(0 0)">
- <path fill="#ff9859" d="M70 208Q60 107 150 109T230 208"></path>
- <g class="" fill="#ff9859"><path d="M64 209V145Q69 87 114 130M236 209V145Q231 87 186 130"></path></g>
- <g class="head"><path fill="#ff9859" d="M86 73L91 18Q93 10 102 17L129 39Q150 34 171 39L198 17Q207 10 209 18L214 73C262 161 38 161 86 73Z"></path>
- <path stroke="#d96532" stroke-width="7" d="M136 41l2 9m12-10v14m14-13-2 9"></path>
- <path d="M126 82v10m48-10v10" stroke-width="5"></path><path d="M146 98h8l-4 4Z" fill="#242337"></path>
- <path d="M150 103q-5 10-12 4m12-4q5 10 12 4M99 98l-30-6m31 15-26 6m127-15 30-6m-31 15 26 6"></path>
- <path stroke="#ff7770" stroke-width="7" d="M107 98h9m68 0h9"></path></g></g>
- <path d="M-400 166H700V184H-400" fill="#f3bd82"></path>
- <path fill="#9897c8" d="M61 114H239L226 178H74Z"></path><circle fill="#fff" cx="150" cy="146" r="8"></circle>
- 
- 
- </svg></div><div class="panel" style="--paper: #ffb9aa;"><b>2 · До</b><p>Плечи поднялись до ушей. Персик трижды стёр одну и ту же кривую линию.</p><svg viewBox="0 0 300 184" aria-hidden="true" fill="none" stroke="#242337" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
- <g class="prop" fill="#ffdd59"><path d="M42 54l30 17-17 3 19 24-37-23 16-2Z"></path><path d="M258 54l-30 17 17 3-19 24 37-23-16-2Z"></path></g>
- <g transform="translate(0 9)">
- <path fill="#ff9859" d="M70 208Q60 107 150 109T230 208"></path>
- <g class="" fill="#ff9859"><path d="M64 209V145Q69 57 114 130M236 209V145Q231 57 186 130"></path></g>
- <g class="head"><path fill="#ff9859" d="M86 73L91 18Q93 10 102 17L129 39Q150 34 171 39L198 17Q207 10 209 18L214 73C262 161 38 161 86 73Z"></path>
- <path stroke="#d96532" stroke-width="7" d="M136 41l2 9m12-10v14m14-13-2 9"></path>
- <path d="M117 83l16 5-16 5m66-10-16 5 16 5" stroke-width="5"></path><path d="M146 98h8l-4 4Z" fill="#242337"></path>
- <path d="M141 112q9-9 18 0M99 98l-30-6m31 15-26 6m127-15 30-6m-31 15 26 6"></path>
- <path stroke="#ff7770" stroke-width="7" d="M107 98h9m68 0h9"></path></g></g>
- <path d="M-400 166H700V184H-400" fill="#f3bd82"></path>
- 
- 
- 
- </svg></div><div class="panel" style="--paper: #ffe4a2;"><b>3 · Что сделал Персик</b><p>Он отложил стилус, чуть приподнял плечи и медленно их опустил. Потом сравнил ощущения.</p><svg viewBox="0 0 300 184" aria-hidden="true" fill="none" stroke="#242337" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
- 
- <g transform="translate(0 0)">
- <path fill="#ff9859" d="M70 208Q60 107 150 109T230 208"></path>
- <g class="shoulders" fill="#ff9859"><path d="M64 209V145Q69 87 114 130M236 209V145Q231 87 186 130"></path></g>
- <g class="head"><path fill="#ff9859" d="M86 73L91 18Q93 10 102 17L129 39Q150 34 171 39L198 17Q207 10 209 18L214 73C262 161 38 161 86 73Z"></path>
- <path stroke="#d96532" stroke-width="7" d="M136 41l2 9m12-10v14m14-13-2 9"></path>
- <path d="M117 88q9 9 18 0m30 0q9 9 18 0" stroke-width="5"></path><path d="M146 98h8l-4 4Z" fill="#242337"></path>
- <path d="M150 103q-5 10-12 4m12-4q5 10 12 4M99 98l-30-6m31 15-26 6m127-15 30-6m-31 15 26 6"></path>
- <path stroke="#ff7770" stroke-width="7" d="M107 98h9m68 0h9"></path></g></g>
- <path d="M-400 166H700V184H-400" fill="#f3bd82"></path>
- 
- 
- <path class="ink" d="M40 82v53l-12-13m12 13 12-13M260 82v53l-12-13m12 13 12-13"></path>
- </svg></div><div class="panel" style="--paper: #c6efd7;"><b>4 · После</b><p>Слева стало легче, справа ещё тянуло. Персик заметил, что по-прежнему сжимает стилус.</p><svg viewBox="0 0 300 184" aria-hidden="true" fill="none" stroke="#242337" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
- <g class="prop" fill="#fff493"><path d="M54 30Q54 54 74 55Q54 56 54 80Q53 56 34 55Q53 54 54 30Z"></path><path d="M245 54q1 16 14 17-13 1-14 17-1-16-14-17 13-1 14-17Z"></path></g>
- <g transform="translate(0 0)">
- <path fill="#ff9859" d="M70 208Q60 107 150 109T230 208"></path>
- <g class="" fill="#ff9859"><path d="M64 209V145Q69 87 114 130M236 209V145Q231 87 186 130"></path></g>
- <g class="head"><path fill="#ff9859" d="M86 73L91 18Q93 10 102 17L129 39Q150 34 171 39L198 17Q207 10 209 18L214 73C262 161 38 161 86 73Z"></path>
- <path stroke="#d96532" stroke-width="7" d="M136 41l2 9m12-10v14m14-13-2 9"></path>
- <path d="M126 82v10m48-10v10" stroke-width="5"></path><path d="M146 98h8l-4 4Z" fill="#242337"></path>
- <path d="M150 103q-5 10-12 4m12-4q5 10 12 4M99 98l-30-6m31 15-26 6m127-15 30-6m-31 15 26 6"></path>
- <path stroke="#ff7770" stroke-width="7" d="M107 98h9m68 0h9"></path></g></g>
- <path d="M-400 166H700V184H-400" fill="#f3bd82"></path>
- 
- 
- 
- </svg></div><div class="panel" style="--paper: #d7ceff;"><b>5 · Что понял Персик</b><p>Персик ослабил хватку. Теперь, когда линия дрожит, он первым делом проверяет, как держит перо.</p><svg viewBox="0 0 300 184" aria-hidden="true" fill="none" stroke="#242337" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
- 
- <g transform="translate(0 0)">
- <path fill="#ff9859" d="M70 208Q60 107 150 109T230 208"></path>
- <g class="" fill="#ff9859"><path d="M64 209V145Q69 87 114 130M236 209V145Q231 87 186 130"></path></g>
- <g class="head"><path fill="#ff9859" d="M86 73L91 18Q93 10 102 17L129 39Q150 34 171 39L198 17Q207 10 209 18L214 73C262 161 38 161 86 73Z"></path>
- <path stroke="#d96532" stroke-width="7" d="M136 41l2 9m12-10v14m14-13-2 9"></path>
- <path d="M126 82v10m48-10v10" stroke-width="5"></path><path d="M146 98h8l-4 4Z" fill="#242337"></path>
- <path d="M150 103q-5 10-12 4m12-4q5 10 12 4M99 98l-30-6m31 15-26 6m127-15 30-6m-31 15 26 6"></path>
- <path stroke="#ff7770" stroke-width="7" d="M107 98h9m68 0h9"></path></g></g>
- <path d="M-400 166H700V184H-400" fill="#f3bd82"></path>
- 
- 
- <g class="prop"><path fill="#fff" d="M193 95l76 8-7 81-76-9Z"></path><path d="M211 115l38 4m-40 9 28 3"></path><path class="ink" d="M206 149l10 10 23-19" stroke="#17805d" stroke-width="6"></path></g>
- </svg></div></div></section><section id="story1"><div class="fiction">Вымышленная история о коте · Создано с помощью ИИ</div><h2><span>02 / 03 </span>Проверка тревожных мыслей</h2><div class="strip"><div class="panel" style="--paper: #bde9dc;"><b>1 · Ситуация</b><p>Персик отправил афишу музыкантам. Прошло сорок минут. В чате тишина.</p><svg viewBox="0 0 300 184" aria-hidden="true" fill="none" stroke="#242337" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
- <circle cx="48" cy="50" r="27" fill="#fff"></circle><path class="hand" d="M48 50V30"></path><path d="M48 50l14 5"></path>
- <g transform="translate(0 0)">
- <path fill="#ff9859" d="M70 208Q60 107 150 109T230 208"></path>
- <g class="" fill="#ff9859"><path d="M64 209V145Q69 87 114 130M236 209V145Q231 87 186 130"></path></g>
- <g class="head"><path fill="#ff9859" d="M86 73L91 18Q93 10 102 17L129 39Q150 34 171 39L198 17Q207 10 209 18L214 73C262 161 38 161 86 73Z"></path>
- <path stroke="#d96532" stroke-width="7" d="M136 41l2 9m12-10v14m14-13-2 9"></path>
- <path d="M126 82v10m48-10v10" stroke-width="5"></path><path d="M146 98h8l-4 4Z" fill="#242337"></path>
- <path d="M150 103q-5 10-12 4m12-4q5 10 12 4M99 98l-30-6m31 15-26 6m127-15 30-6m-31 15 26 6"></path>
- <path stroke="#ff7770" stroke-width="7" d="M107 98h9m68 0h9"></path></g></g>
- <path d="M-400 166H700V184H-400" fill="#f3bd82"></path>
- <path fill="#9897c8" d="M61 114H239L226 178H74Z"></path><circle fill="#fff" cx="150" cy="146" r="8"></circle>
- 
- 
- </svg></div><div class="panel" style="--paper: #ffc4b4;"><b>2 · До</b><p>«Им не понравилось! Надо всё переделать». Кот уже открыл новый холст.</p><svg viewBox="0 0 300 184" aria-hidden="true" fill="none" stroke="#242337" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
- 
- <g transform="translate(0 9)">
- <path fill="#ff9859" d="M70 208Q60 107 150 109T230 208"></path>
- <g class="" fill="#ff9859"><path d="M64 209V145Q69 57 114 130M236 209V145Q231 57 186 130"></path></g>
- <g class="head"><path fill="#ff9859" d="M86 73L91 18Q93 10 102 17L129 39Q150 34 171 39L198 17Q207 10 209 18L214 73C262 161 38 161 86 73Z"></path>
- <path stroke="#d96532" stroke-width="7" d="M136 41l2 9m12-10v14m14-13-2 9"></path>
- <path d="M117 83l16 5-16 5m66-10-16 5 16 5" stroke-width="5"></path><path d="M146 98h8l-4 4Z" fill="#242337"></path>
- <path d="M141 112q9-9 18 0M99 98l-30-6m31 15-26 6m127-15 30-6m-31 15 26 6"></path>
- <path stroke="#ff7770" stroke-width="7" d="M107 98h9m68 0h9"></path></g></g>
- <path d="M-400 166H700V184H-400" fill="#f3bd82"></path>
- 
- 
- <g class="prop"><path fill="white" d="M203 49c-23-4-15-35 3-32Q218-4 239 12Q267 4 269 25Q294 44 266 56L213 59Z"></path><circle cx="207" cy="67" r="4" fill="white"></circle><path class="ink" d="M211 38q6-25 16 0t16-2 14 4" stroke="#c44c51"></path></g>
- </svg></div><div class="panel" style="--paper: #bde3fc;"><b>3 · Что сделал Персик</b><p>Что известно точно? Ответа нет. А в расписании группы на это время стоит репетиция.</p><svg viewBox="0 0 300 184" aria-hidden="true" fill="none" stroke="#242337" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
- 
- <g transform="translate(0 0)">
- <path fill="#ff9859" d="M70 208Q60 107 150 109T230 208"></path>
- <g class="" fill="#ff9859"><path d="M64 209V145Q69 87 114 130M236 209V145Q231 87 186 130"></path></g>
- <g class="head"><path fill="#ff9859" d="M86 73L91 18Q93 10 102 17L129 39Q150 34 171 39L198 17Q207 10 209 18L214 73C262 161 38 161 86 73Z"></path>
- <path stroke="#d96532" stroke-width="7" d="M136 41l2 9m12-10v14m14-13-2 9"></path>
- <path d="M126 82v10m48-10v10" stroke-width="5"></path><path d="M146 98h8l-4 4Z" fill="#242337"></path>
- <path d="M150 103q-5 10-12 4m12-4q5 10 12 4M99 98l-30-6m31 15-26 6m127-15 30-6m-31 15 26 6"></path>
- <path stroke="#ff7770" stroke-width="7" d="M107 98h9m68 0h9"></path></g></g>
- <path d="M-400 166H700V184H-400" fill="#f3bd82"></path>
- 
- 
- <g class="prop"><circle cx="211" cy="95" r="39" fill="#b0effb" fill-opacity=".4"></circle><path stroke-width="12" d="M240 125l30 30"></path><path class="ink" d="M193 94l11 12 22-26" stroke="#177158" stroke-width="6"></path></g>
- </svg></div><div class="panel" style="--paper: #fff1ad;"><b>4 · После</b><p>Персик спросил, успеют ли они посмотреть макет к восьми. Новый холст так и остался пустым.</p><svg viewBox="0 0 300 184" aria-hidden="true" fill="none" stroke="#242337" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
- <g class="prop" fill="#fff493"><path d="M54 30Q54 54 74 55Q54 56 54 80Q53 56 34 55Q53 54 54 30Z"></path><path d="M245 54q1 16 14 17-13 1-14 17-1-16-14-17 13-1 14-17Z"></path></g>
- <g transform="translate(0 0)">
- <path fill="#ff9859" d="M70 208Q60 107 150 109T230 208"></path>
- <g class="" fill="#ff9859"><path d="M64 209V145Q69 87 114 130M236 209V145Q231 87 186 130"></path></g>
- <g class="head"><path fill="#ff9859" d="M86 73L91 18Q93 10 102 17L129 39Q150 34 171 39L198 17Q207 10 209 18L214 73C262 161 38 161 86 73Z"></path>
- <path stroke="#d96532" stroke-width="7" d="M136 41l2 9m12-10v14m14-13-2 9"></path>
- <path d="M126 82v10m48-10v10" stroke-width="5"></path><path d="M146 98h8l-4 4Z" fill="#242337"></path>
- <path d="M150 103q-5 10-12 4m12-4q5 10 12 4M99 98l-30-6m31 15-26 6m127-15 30-6m-31 15 26 6"></path>
- <path stroke="#ff7770" stroke-width="7" d="M107 98h9m68 0h9"></path></g></g>
- <path d="M-400 166H700V184H-400" fill="#f3bd82"></path>
- 
- 
- <g class="prop"><path fill="#fff" d="M193 95l76 8-7 81-76-9Z"></path><path d="M211 115l38 4m-40 9 28 3"></path><path class="ink" d="M206 149l10 10 23-19" stroke="#17805d" stroke-width="6"></path></g>
- </svg></div><div class="panel" style="--paper: #bde9dc;"><b>5 · Что понял Персик</b><p>Волнение осталось, зато Персик не потратил вечер на переделки. Тишина в чате ничего не говорила о качестве афиши.</p><svg viewBox="0 0 300 184" aria-hidden="true" fill="none" stroke="#242337" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
- 
- <g transform="translate(0 0)">
- <path fill="#ff9859" d="M70 208Q60 107 150 109T230 208"></path>
- <g class="" fill="#ff9859"><path d="M64 209V145Q69 87 114 130M236 209V145Q231 87 186 130"></path></g>
- <g class="head"><path fill="#ff9859" d="M86 73L91 18Q93 10 102 17L129 39Q150 34 171 39L198 17Q207 10 209 18L214 73C262 161 38 161 86 73Z"></path>
- <path stroke="#d96532" stroke-width="7" d="M136 41l2 9m12-10v14m14-13-2 9"></path>
- <path d="M126 82v10m48-10v10" stroke-width="5"></path><path d="M146 98h8l-4 4Z" fill="#242337"></path>
- <path d="M150 103q-5 10-12 4m12-4q5 10 12 4M99 98l-30-6m31 15-26 6m127-15 30-6m-31 15 26 6"></path>
- <path stroke="#ff7770" stroke-width="7" d="M107 98h9m68 0h9"></path></g></g>
- <path d="M-400 166H700V184H-400" fill="#f3bd82"></path>
- 
- 
- <g class="prop"><path fill="#fff" d="M193 95l76 8-7 81-76-9Z"></path><path d="M211 115l38 4m-40 9 28 3"></path><path class="ink" d="M206 149l10 10 23-19" stroke="#17805d" stroke-width="6"></path></g>
- </svg></div></div></section><section id="story2"><div class="fiction">Вымышленная история о коте · Создано с помощью ИИ</div><h2><span>03 / 03 </span>Восстановление через сон</h2><div class="strip"><div class="panel" style="--paper: #b9b8ee;"><b>1 · Ситуация</b><p>Накануне концерта Персик сверял имена музыкантов в программке. Глаза закрывались.</p><svg viewBox="0 0 300 184" aria-hidden="true" fill="none" stroke="#242337" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
- <circle cx="48" cy="50" r="27" fill="#fff"></circle><path class="hand" d="M48 50V30"></path><path d="M48 50l14 5"></path>
- <g transform="translate(0 0)">
- <path fill="#ff9859" d="M70 208Q60 107 150 109T230 208"></path>
- <g class="" fill="#ff9859"><path d="M64 209V145Q69 87 114 130M236 209V145Q231 87 186 130"></path></g>
- <g class="head"><path fill="#ff9859" d="M86 73L91 18Q93 10 102 17L129 39Q150 34 171 39L198 17Q207 10 209 18L214 73C262 161 38 161 86 73Z"></path>
- <path stroke="#d96532" stroke-width="7" d="M136 41l2 9m12-10v14m14-13-2 9"></path>
- <path d="M126 82v10m48-10v10" stroke-width="5"></path><path d="M146 98h8l-4 4Z" fill="#242337"></path>
- <path d="M150 103q-5 10-12 4m12-4q5 10 12 4M99 98l-30-6m31 15-26 6m127-15 30-6m-31 15 26 6"></path>
- <path stroke="#ff7770" stroke-width="7" d="M107 98h9m68 0h9"></path></g></g>
- <path d="M-400 166H700V184H-400" fill="#f3bd82"></path>
- <path fill="#fff9dc" d="M54 143Q95 124 150 148Q205 124 246 143L229 184H71Z"></path><path d="M150 148v35m-61-32 31 5m58 0 31-5"></path>
- 
- 
- </svg></div><div class="panel" style="--paper: #908ac5;"><b>2 · До</b><p>Он четыре раза прочитал одну строчку и всё равно не помнил, кто играет на басу.</p><svg viewBox="0 0 300 184" aria-hidden="true" fill="none" stroke="#242337" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
- <g class="prop" fill="#ffdd59"><path d="M42 54l30 17-17 3 19 24-37-23 16-2Z"></path><path d="M258 54l-30 17 17 3-19 24 37-23-16-2Z"></path></g>
- <g transform="translate(0 9)">
- <path fill="#ff9859" d="M70 208Q60 107 150 109T230 208"></path>
- <g class="" fill="#ff9859"><path d="M64 209V145Q69 57 114 130M236 209V145Q231 57 186 130"></path></g>
- <g class="head"><path fill="#ff9859" d="M86 73L91 18Q93 10 102 17L129 39Q150 34 171 39L198 17Q207 10 209 18L214 73C262 161 38 161 86 73Z"></path>
- <path stroke="#d96532" stroke-width="7" d="M136 41l2 9m12-10v14m14-13-2 9"></path>
- <path d="M117 83l16 5-16 5m66-10-16 5 16 5" stroke-width="5"></path><path d="M146 98h8l-4 4Z" fill="#242337"></path>
- <path d="M141 112q9-9 18 0M99 98l-30-6m31 15-26 6m127-15 30-6m-31 15 26 6"></path>
- <path stroke="#ff7770" stroke-width="7" d="M107 98h9m68 0h9"></path></g></g>
- <path d="M-400 166H700V184H-400" fill="#f3bd82"></path>
- <path fill="#fff9dc" d="M54 143Q95 124 150 148Q205 124 246 143L229 184H71Z"></path><path d="M150 148v35m-61-32 31 5m58 0 31-5"></path>
- 
- 
- </svg></div><div class="panel" style="--paper: #393864;"><b>3 · Что сделал Персик</b><p>До печати было время. Персик заложил страницу, записал «начать с басиста» и лёг спать.</p><svg viewBox="0 0 300 184" aria-hidden="true" fill="none" stroke="#242337" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
- <path class="prop" fill="#ffea96" d="M60 14a29 29 0 1 0 21 45Q48 52 60 14Z"></path>
- <g transform="translate(0 37)">
- <path fill="#ff9859" d="M70 208Q60 107 150 109T230 208"></path>
- <g class="" fill="#ff9859"><path d="M64 209V145Q69 57 114 130M236 209V145Q231 57 186 130"></path></g>
- <g class="head"><path fill="#ff9859" d="M86 73L91 18Q93 10 102 17L129 39Q150 34 171 39L198 17Q207 10 209 18L214 73C262 161 38 161 86 73Z"></path>
- <path stroke="#d96532" stroke-width="7" d="M136 41l2 9m12-10v14m14-13-2 9"></path>
- <path d="M117 88q9 9 18 0m30 0q9 9 18 0" stroke-width="5"></path><path d="M146 98h8l-4 4Z" fill="#242337"></path>
- <path d="M150 103q-5 10-12 4m12-4q5 10 12 4M99 98l-30-6m31 15-26 6m127-15 30-6m-31 15 26 6"></path>
- <path stroke="#ff7770" stroke-width="7" d="M107 98h9m68 0h9"></path></g></g>
- <path d="M-400 166H700V184H-400" fill="#f3bd82"></path>
- 
- <path fill="#b9afff" d="M27 150Q85 132 150 158Q218 132 273 150V200H27Z"></path><path class="ink" stroke="#fff" d="M223 66h15l-15 15h15m4-47h21l-21 21h21"></path>
- 
- </svg></div><div class="panel" style="--paper: #ffe8a5;"><b>4 · После</b><p>Утром он с первого раза нашёл нужную строку. И заметил опечатку в кличке барабанщика.</p><svg viewBox="0 0 300 184" aria-hidden="true" fill="none" stroke="#242337" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
- <g class="prop" stroke="#ad6500"><circle fill="#ffdb59" cx="48" cy="47" r="19"></circle><path d="M48 17v-9m0 69v9M18 47H9m69 0h9M26 25l-6-6m50 6 6-6M26 69l-6 6m50-6 6 6"></path></g>
- <g transform="translate(0 0)">
- <path fill="#ff9859" d="M70 208Q60 107 150 109T230 208"></path>
- <g class="" fill="#ff9859"><path d="M64 209V145Q69 87 114 130M236 209V145Q231 87 186 130"></path></g>
- <g class="head"><path fill="#ff9859" d="M86 73L91 18Q93 10 102 17L129 39Q150 34 171 39L198 17Q207 10 209 18L214 73C262 161 38 161 86 73Z"></path>
- <path stroke="#d96532" stroke-width="7" d="M136 41l2 9m12-10v14m14-13-2 9"></path>
- <path d="M126 82v10m48-10v10" stroke-width="5"></path><path d="M146 98h8l-4 4Z" fill="#242337"></path>
- <path d="M150 103q-5 10-12 4m12-4q5 10 12 4M99 98l-30-6m31 15-26 6m127-15 30-6m-31 15 26 6"></path>
- <path stroke="#ff7770" stroke-width="7" d="M107 98h9m68 0h9"></path></g></g>
- <path d="M-400 166H700V184H-400" fill="#f3bd82"></path>
- 
- 
- 
- </svg></div><div class="panel" style="--paper: #cdebdc;"><b>5 · Что понял Персик</b><p>Персику пригодились и сон, и закладка. Утром было легче читать, а запись подсказала, откуда продолжить.</p><svg viewBox="0 0 300 184" aria-hidden="true" fill="none" stroke="#242337" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
- 
- <g transform="translate(0 0)">
- <path fill="#ff9859" d="M70 208Q60 107 150 109T230 208"></path>
- <g class="" fill="#ff9859"><path d="M64 209V145Q69 87 114 130M236 209V145Q231 87 186 130"></path></g>
- <g class="head"><path fill="#ff9859" d="M86 73L91 18Q93 10 102 17L129 39Q150 34 171 39L198 17Q207 10 209 18L214 73C262 161 38 161 86 73Z"></path>
- <path stroke="#d96532" stroke-width="7" d="M136 41l2 9m12-10v14m14-13-2 9"></path>
- <path d="M126 82v10m48-10v10" stroke-width="5"></path><path d="M146 98h8l-4 4Z" fill="#242337"></path>
- <path d="M150 103q-5 10-12 4m12-4q5 10 12 4M99 98l-30-6m31 15-26 6m127-15 30-6m-31 15 26 6"></path>
- <path stroke="#ff7770" stroke-width="7" d="M107 98h9m68 0h9"></path></g></g>
- <path d="M-400 166H700V184H-400" fill="#f3bd82"></path>
- 
- 
- <g class="prop"><path fill="#fff" d="M193 95l76 8-7 81-76-9Z"></path><path d="M211 115l38 4m-40 9 28 3"></path><path class="ink" d="M206 149l10 10 23-19" stroke="#17805d" stroke-width="6"></path></g>
- </svg></div></div></section></div><script>(function animateReader(){
- if('IntersectionObserver' in window){
-  const watch=new IntersectionObserver(items=>items.forEach(e=>{if(e.isIntersecting)e.target.classList.add('live')}));
-  document.querySelectorAll('.panel').forEach(p=>watch.observe(p))
- }
-})()</script><style>
-#film,#mode{display:none}
-@media screen{
- #mode{display:block;font:600 15px Arial;padding:9px 14px;border:1.5px solid}
- .cinema #summary{display:none}
- .cinema #film{display:block}
- .cinema{background:#fffcf5}
- #film header{position:fixed;inset:0 0 auto;z-index:5;height:76px;padding:0 5%;background:#fffcf5;flex-wrap:nowrap;gap:12px}
- #film nav{gap:4px}
- #film nav button{font-size:16px;padding:11px 18px}
- #film nav [aria-current=true]{background:#242337;color:white}
- html:has(body.cinema),body.cinema{overflow:hidden;overscroll-behavior:none}
- #film{position:fixed;inset:0;touch-action:pan-x pinch-zoom;overscroll-behavior:none}
- #film .reel{height:100dvh}
- #film .reel[hidden]{display:none}
- #film nav button:disabled{opacity:.55;cursor:default;background:none}
- #film .meta span:first-child{max-width:60%}
- #film .screen{height:100dvh;position:relative;padding:80px 5% 16px;display:grid;grid-template-rows:1fr auto auto;gap:16px}
- .scene{display:grid;grid-template-columns:45% 55%;align-items:center;position:relative;border:3px solid;overflow:hidden;border-radius:26px;box-shadow:0 5px #242337;isolation:isolate}
- .scene:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(#2423372b 1px,transparent 1.4px) 0 0/9px 9px;mask-image:linear-gradient(110deg,transparent 30%,black)}
- .copy{position:relative;z-index:2;padding:0 0 0 10%}
- .scene h1{font-size:clamp(38px,min(5vw,8vh),88px);line-height:1;letter-spacing:-.055em;margin:20px 0 26px;overflow-wrap:anywhere}
- .scene b{display:inline-block;background:#ffe472;border:2px solid #242337;border-radius:9px;transform:rotate(-2deg);padding:7px 12px;font-size:clamp(15px,1.35vw,22px);color:#242337}
- .scene p{font-size:clamp(18px,min(2vw,3.3vh),32px);max-width:31ch;min-height:6.7em;line-height:1.32;margin:0;text-wrap:pretty}
- .picture{position:relative;width:100%;height:100%;align-self:end}
- .picture svg{position:absolute;bottom:0;left:0;width:100%;height:100%;overflow:visible}
- .picture .head,.picture .prop,.picture .hand,.picture .ink{animation:none}
- .rail,.meta{display:flex;align-items:center;gap:16px}
- .rail{margin-top:5px}
- .rail button{padding:9px 14px;font-size:20px;line-height:1.1;border:1.5px solid}
- .rail .frames{display:flex;gap:7px;flex:1}
- .frames button{position:relative;flex:1;height:42px;border:0;padding:0;background:transparent}
- .frames button:before,.frames button:after{content:'';position:absolute;inset:17px 0;border-radius:8px;background:#dedcd6}
- .frames button:after{background:#242337;transform-origin:left;transform:scaleX(var(--progress))}
- .frames button[aria-current=true]:before{background:#a39dd0}
- .rail button:disabled{opacity:.35}
- .rail output{font-size:16px;font-weight:bold;font-variant-numeric:tabular-nums}
- .meta{justify-content:space-between;font-size:14px;color:#565369}
- .meta span:first-child{font-weight:bold;color:#242337}
- #film .scene .picture svg{pointer-events:none}
- @media(max-width:740px) and (orientation:portrait){
-  #film header{height:94px;display:grid;grid-template-columns:1fr auto;gap:0;padding:4px 4%}
-  #film strong{font-size:20px}
-  #film nav{grid-row:2;grid-column:1/-1;justify-content:center}
-  #film nav button{font-size:15px;flex:1;padding:8px}
-  #film #mode{font-size:13px;padding:7px 11px}
-  #film .screen{padding:98px 4% 12px;gap:10px}
-  .scene{grid-template-columns:1fr;grid-template-rows:auto 1fr;border-radius:20px}
-  .scene h1{font-size:clamp(26px,min(8.7vw,5.1svh),48px);margin:13px 0}
-  .scene b{font-size:14px;padding:5px 8px}
-  .copy{padding:6% 6% 0}
-  .scene p{font-size:clamp(16px,min(4.75vw,2.7svh),23px);min-height:0;max-width:none}
-  .picture{min-height:0}
-  .picture svg{width:106%;left:-3%}
-  @media(max-width:350px){#film strong{font-size:17px}#film #mode{padding:6px 8px}#film header{gap:0}}
-  @media(min-height:740px){.copy{padding-top:10%}.scene p{font-size:clamp(18px,5.25vw,24px)}}
-  .rail,.meta{gap:8px}.rail output{font-size:14px}
-  .meta{font-size:12px}.meta span:last-child{text-align:right;max-width:53%}
- }
- @media(max-height:620px) and (orientation:landscape){
-  #film header{height:49px}#film strong{font-size:18px}#film nav button,#film #mode{padding:6px 12px;font-size:14px}
-  #film .screen{padding:51px 4% 4px;gap:3px}
-  .scene h1{font-size:clamp(21px,6vh,36px);margin:7px 0}
-  .scene p{font-size:clamp(14px,3.6vh,18px);min-height:0}
-  .scene b{font-size:12px;padding:3px 7px}.meta{font-size:11px}
-  .rail>button{padding:3px 10px}
- }
-}
+@media(max-height:670px) and (orientation:portrait){header{height:48px}.chapter{padding-top:7px}small{margin:8px 0 2px}p{font-size:15px}.arrows button{width:35px}}
+@media(prefers-reduced-motion:no-preference){.arrive{animation:appear .38s ease-out}@keyframes appear{from{opacity:.75;transform:translateY(2px)}}}
+@media(max-width:365px){.brand{font-size:16px;white-space:nowrap}.all{font-size:12px;gap:4px;white-space:nowrap}.chapter{font-size:13px}}
+@media(max-width:760px) and (orientation:portrait){#stage{max-height:101vw}main{justify-content:space-evenly}}
+@media(max-aspect-ratio:11/10) and (min-width:761px){#stage{width:101%}}
 </style>
-<div id="film"><header><strong>Три паузы Персика</strong><nav aria-label="Истории"></nav></header></div>
-<button id="mode">Все кадры</button>
+</head>
+<body>
+<div id="page">
+<header>
+<div class="brand"><svg viewBox="0 0 54 46" fill="currentColor"><path d="M5 19 6 2Q7-1 20 10Q27 8 34 10Q49-2 49 3L50 20C66 54-12 52 5 19"/><g fill="var(--paper)"><ellipse cx="17" cy="24" rx="3" ry="5"/><ellipse cx="37" cy="24" rx="3" ry="5"/><path d="M23 29h8l-4 4z"/></g></svg>Три паузы Персика</div>
+<nav aria-label="Истории"><button>Тело</button><button>Мысли</button><button>Сон</button></nav>
+<a href="panels.html" class="all"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 1h6v6H1zM11 1h6v6h-6zM1 11h6v6H1zM11 11h6v6h-6z"/></svg>Все кадры</a>
+</header>
+<main>
+<div class="copy">
+<div class="chapter"><span></span><div></div></div>
+<h1></h1>
+<p aria-live="polite"></p>
+</div>
+<svg id="stage" viewBox="0 0 760 680" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="#221e24" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Кот Персик">
+<defs>
+<path id="star" d="M0-24Q2-2 19 0Q2 2 0 24Q-2 2-19 0Q-2-2 0-24" fill="#ffdb53" stroke-width="3"/>
+<path id="glint" d="M0-14Q1-1 11 0Q1 1 0 14Q-1 1-11 0Q-1-1 0-14" fill="#fff7d9" stroke="none"/>
+<clipPath id="window"><path d="M132 526V286A255 255 0 0 1 642 286V526Z"/></clipPath>
+<pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" stroke="none" fill="#211d23" opacity=".23"/></pattern>
+<pattern id="windows" width="28" height="38" patternUnits="userSpaceOnUse"><path d="M6 4h11v18H6z" fill="#ffe89b" stroke="none"/></pattern>
+<g id="paw" fill="#ff9339"><path d="M-50 13C-66-43 25-66 48-15Q70 27 31 32H-26Q-48 31-50 13Z"/><path d="M14 30q-5-14 3-23M-14 30q-5-13 3-21" stroke-width="4"/></g>
+<g id="music" fill="#211d23" stroke="none"><ellipse rx="11" ry="8" transform="rotate(-20)"/><path d="M6 0v-48l30-6v10l-24 5V0z"/></g>
+</defs>
+<g clip-path="url(#window)">
+<rect id="sky" x="105" y="12" width="570" height="540" fill="#4354be"/>
+<g id="cosmos">
+<circle id="sun" cx="523" cy="138" r="63" fill="#ffce4d" stroke="none"/>
+<path id="moon" d="M492 76A62 62 0 1 0 569 164Q474 182 492 76" fill="#ffdf72" stroke="none"/>
+<g id="stars"><use href="#glint" x="289" y="92"/><use href="#glint" x="417" y="137"/><use href="#glint" x="602" y="252"/><use href="#glint" x="208" y="219"/><use href="#glint" x="391" y="57"/>
+<path d="M314 137h1m27-63h1m112 21h1m-195 63h1m292-25h1m27 61h1m-92 32h1m-146-97h1" stroke="#fff4d9" stroke-width="5"/></g></g>
+<g id="city">
+<path d="M33 488V300H160V236H229V340H274V279H363V355H475V239H545V292H577V220H685V527Z" fill="#8379d4" stroke="none"/>
+<path d="M75 515V363H170V304L224 266L278 304V449H470V351H545V306H688V550Z" fill="#29274e"/>
+<path d="M171 315H275V480H171ZM559 317H662V491H559Z" fill="url(#windows)" stroke="none"/>
+<path d="M586 299v-47m-24 14h41m-28 9h15" stroke-width="4"/>
+</g>
+<g id="pane" stroke="#fff3d4" stroke-width="12"><path d="M364 29V480M113 211H650"/></g>
+</g>
+<path d="M132 526V286A255 255 0 0 1 642 286V526" stroke-width="6"/>
+<g id="studio">
+<g transform="translate(590 186) rotate(12)"><path d="M0 0H115V150H0Z" fill="#ff694b"/><path d="M33-10h48v22H33z" stroke="none" fill="#ffe6aa"/>
+<g transform="translate(38 80) scale(1.1)"><use href="#music"/><ellipse cx="30" cy="-7" rx="11" ry="8" fill="#221e24"/><path d="M38-7V-49"/></g>
+<path d="M19 113h77m-66 13h56" stroke-width="6"/></g>
+<path d="M553 491 688 468V337Q663 320 639 335L549 368" fill="#eb5735"/>
+<path d="M611 340q67-19 68 14V465" stroke="#ff9a64" stroke-width="9"/>
+</g>
+<g id="plant">
+<path d="M119 505Q20 409 64 312Q125 320 119 505M116 475Q108 312 196 321Q230 373 116 475M105 476Q12 446 24 385Q74 368 105 476" fill="#36a97e"/>
+<path d="M112 478 76 349M111 479Q137 387 177 346M95 461 43 401" stroke-width="3"/>
+<path d="M52 454H171L154 539H69Z" fill="#fc745c"/><path d="M50 454V438H174V454Z" fill="#ffae7a"/>
+</g>
+<g id="nightroom">
+<path d="M95 498Q41 494 77 408L122 277Q131 247 172 270L622 322Q700 326 688 368L668 501" fill="#b9afff"/>
+<path d="M120 467Q89 445 126 411L183 317Q189 291 248 310L574 338Q619 319 638 353L621 454" fill="#fff4df"/>
+<path d="M157 375l24 7m402 3 35-5" stroke="#c5a5a0"/>
+</g>
+<g id="actor">
+<path id="torso" fill="#3159cf" d="M183 549Q169 373 285 375L490 369Q600 375 602 559Z"/>
+<g id="shoulders"><path id="shirt" fill="#3869ea" d="M154 529Q137 365 305 397L470 394Q647 335 641 535L531 563H221Z"/>
+<path d="M177 479Q170 497 194 523L245 516 277 471Q198 514 177 479M544 454Q583 489 614 465L617 523H541Z" fill="#2344a8" stroke="none"/>
+<path d="M300 392Q314 440 395 449Q466 443 493 397" stroke="#182f87" stroke-width="28"/>
+<path d="M340 433Q333 452 337 484M440 437Q447 452 440 472" stroke="#fff8d5" stroke-width="7"/></g>
+<g id="head">
+<path d="M219 258Q196 180 214 107Q217 94 231 102L327 165Q383 149 437 164L539 106Q555 98 556 121L551 250C631 406 493 435 380 436C221 437 149 372 219 258Z" fill="#ff9238" stroke-width="6"/>
+<path d="M224 197 228 126 291 174Q246 176 224 197M476 175 538 129 534 201Q512 177 476 175" fill="#ff644d" stroke="none"/>
+<path d="M214 305Q201 363 281 394Q396 446 540 366Q511 433 379 432Q185 433 214 305" fill="#e96b29" stroke="none"/>
+<path d="M302 345Q335 300 383 342Q429 299 473 346Q499 407 391 409Q277 407 302 345" fill="#fff2cb" stroke="none"/>
+<path d="M329 167Q346 251 359 162M377 159Q391 267 408 161M437 168Q421 245 411 162M212 279Q276 306 208 304M207 317Q254 341 207 336M558 279Q502 308 564 302M564 317Q515 340 562 335" fill="#c94b22" stroke="none"/>
+<g id="eyeGroup"><g fill="#fffaf0"><ellipse cx="306" cy="281" rx="44" ry="55"/><ellipse cx="456" cy="281" rx="44" ry="55"/></g>
+<g id="pupils" fill="#211d23" stroke="none"><ellipse cx="306" cy="281" rx="25" ry="37"/><ellipse cx="456" cy="281" rx="25" ry="37"/><g fill="white"><circle cx="299" cy="267" r="7"/><circle cx="449" cy="267" r="7"/></g></g>
+</g><path id="shut" d="M267 288q38 36 77 0m75 0q38 36 77 0" stroke-width="10"/>
+<path id="brows" d="M267 209q21-2 48 10M450 215q21-17 42-15" stroke-width="8"/>
+<path d="M368 334Q380 329 397 334L383 348Z" fill="#211d23"/>
+<path id="mouth" d="M362 362Q383 348 404 362"/>
+<path d="M245 332 160 311M243 348 156 363M524 331 605 308M523 350 609 365" stroke-width="4"/>
+<g fill="#fc6040" stroke="none"><ellipse cx="268" cy="328" rx="23" ry="10"/><ellipse cx="499" cy="328" rx="23" ry="10"/></g>
+</g></g>
+<g id="desk">
+<path d="M56 498L699 489 745 610Q745 633 713 633L64 642Q24 642 27 615Z" fill="#e67639"/>
+<path d="M62 481 690 475Q708 474 710 492L744 595Q749 610 728 611L48 623Q24 621 29 607L51 494Q53 482 62 481Z" fill="#ffb965"/>
+<path d="M49 607l147-3m400-82 104-2M99 593l35-1m535-41h42" stroke="#cf793e" stroke-width="3"/>
+<path d="M203 597 243 509 567 499 633 591Z" fill="#22202a"/>
+<path d="M204 586 245 501 556 489 620 579Z" fill="#eee7d6"/>
+<path d="M243 571 268 516 541 504 583 564Z" fill="#fffdf3" stroke-width="3"/>
+<path d="M331 541Q363 507 425 522Q455 520 475 553L346 559Z" fill="#ff754d" stroke-width="3"/>
+<path id="line" d="M392 537Q412 549 439 534" stroke-width="3"/>
+</g>
+<g id="draw">
+<g id="lamp">
+<path d="M51 533Q53 492 113 493Q178 491 181 532Z" fill="#ef4e36"/>
+<path d="M108 494 48 341 143 185" stroke-width="23"/><path d="M108 494 48 341 143 185" stroke="#ff6946" stroke-width="13"/>
+<circle cx="48" cy="341" r="16" fill="#ffce47"/>
+<g transform="rotate(-27 144 190)"><path d="M117 171V139Q117 127 129 127H155Q169 127 169 141V175" fill="#e84732"/>
+<path d="M57 249Q70 155 141 155Q209 155 229 249Z" fill="#fb573a"/>
+<path d="M86 218Q94 192 114 185" stroke="#ffb18e" stroke-width="8"/>
+<ellipse cx="143" cy="249" rx="86" ry="15" fill="#ffd451"/>
+<path d="M111 264Q144 309 175 263" fill="#fff9cd"/></g></g>
+<g id="pen"><path d="M390 546 441 485 533 409Q553 402 552 425L460 510Z" fill="#f64536"/><path d="M390 546 440 486 456 510Z" fill="#fff9d8"/>
+<path d="M391 545 410 522 417 531Z" fill="#232229"/>
+<path d="M510 430l18 20" stroke="#fff4ae" stroke-width="9"/>
+<use href="#paw" transform="translate(504 491) rotate(-17) scale(1.17)"/></g>
+<use id="rest" href="#paw" transform="translate(274 487) rotate(9)"/>
+<g transform="translate(604 526) rotate(6)">
+<path d="M-19-112V0M14-126V0M36-109 13-27" stroke-width="15"/>
+<path d="M-19-112V0M14-126V0M36-109 13-27" stroke="#ffe766" stroke-width="8"/>
+<path d="M-42-66H50L39 26Q3 43-33 27Z" fill="#39b493"/>
+<use href="#star" transform="translate(4 -16) scale(.8)"/></g>
+<g id="tension" stroke="#f6482b" stroke-width="9"><path d="M177 79 152 51M159 99l-51-13M194 64l-7-32"/></g>
+</g>
+<g id="chat">
+<g id="mobile" transform="rotate(-9 379 482)">
+<rect x="310" y="376" width="151" height="232" rx="27" fill="#7455cc"/>
+<rect x="319" y="376" width="151" height="232" rx="27" fill="#bda6ff"/>
+<circle cx="347" cy="407" r="12" fill="#25252b"/><circle cx="379" cy="407" r="7" fill="#fff5c3"/>
+<path d="M381 481q13-19 25 0 23-19 23 5 0 12-24 32-27-23-24-37" fill="#ff6549"/>
+<use href="#paw" transform="translate(303 490) rotate(31)"/><use href="#paw" transform="translate(480 514) rotate(-43)"/></g>
+<g id="msg"><path d="M456 86Q455 37 512 37H644Q702 37 699 91Q699 149 644 149H570L520 183 528 149H512Q456 149 456 86" fill="#fffdf2"/>
+<g id="dots3" fill="#24222b"><circle cx="534" cy="93" r="8"/><circle cx="578" cy="93" r="8"/><circle cx="622" cy="93" r="8"/></g>
+<text id="msgText" x="577" y="107" text-anchor="middle" fill="#24222b" stroke="none" style="font:800 40px Onest,Arial"></text></g>
+<g id="songs"><use href="#music" transform="translate(90 231) rotate(-22) scale(1.4)"/><use href="#music" transform="translate(159 154) rotate(13)"/></g>
+</g>
+<g id="bed">
+<path id="duvet" d="M58 503Q169 426 349 486Q563 411 691 504L734 596Q740 619 716 626H54Q23 620 30 590Z" fill="#8164d9"/>
+<path d="M71 530Q178 466 349 527Q562 477 685 529M69 556Q192 492 349 552Q563 506 690 552" stroke="#b09af7" stroke-width="11"/>
+<g id="book"><path d="M145 461Q253 422 383 495Q523 425 630 467L596 611Q487 588 379 630Q270 576 170 607Z" fill="#f35942"/>
+<path d="M163 441Q294 425 384 488Q462 430 608 443L580 591Q468 569 379 614Q279 564 185 590Z" fill="#fff9e6"/>
+<path d="M384 488 379 614M214 480q65-4 125 24m-121 2q55-2 111 19m-109 5 61 6m144-30q52-24 126-24m-116 41q63-21 99-17m-114 39q40-15 76-13" stroke-width="4"/>
+<path id="bookmark" d="M505 447v92l22-21 18 19 3-97Z" fill="#f35942"/>
+<use href="#paw" transform="translate(171 538) rotate(48)"/><use href="#paw" transform="translate(604 545) rotate(-60)"/></g>
+<path id="zz" d="M556 340h31l-31 31h31m5-93h35l-35 35h35m-4-123h52l-52 52h52" stroke="white" stroke-width="10"/>
+</g>
+<g id="magic"><use href="#star" x="683" y="108"/><use href="#star" transform="translate(70 292) scale(.7)"/><use href="#star" transform="translate(713 382) scale(.6)"/></g>
+</svg>
+<small>Вымышленная история о коте · Создано с помощью ИИ</small>
+</main>
+<footer>
+<div class="hint"><svg viewBox="0 0 24 30" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2V26M3 17l9 10 9-10"/></svg><span></span></div>
+<div id="meter"><output></output></div>
+<div class="arrows"><button id="prev" aria-label="Назад"><svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="2.7" fill="none"><path d="M29 16H3L15 4M3 16l12 12"/></svg></button><button id="next" aria-label="Вперёд"><svg viewBox="0 0 32 32" stroke="currentColor" stroke-width="2.7" fill="none"><path d="M3 16H29L17 4M29 16 17 28"/></svg></button></div>
+</footer></div>
 <script>
-(()=>{
- const $=s=>document.querySelector(s),film=$('#film'),nav=$('#film nav'),mode=$('#mode');
- const groups=[...document.querySelectorAll('#summary section')],names=['Тело','Мысли','Сон'];
- const clamp=x=>Math.min(1,Math.max(0,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x));
- const color=(a,b,t)=>'rgb('+[1,3,5].map(k=>Math.round(parseInt(a.slice(k,k+2),16)*(1-t)+parseInt(b.slice(k,k+2),16)*t)).join(',')+')';
- const make=(tag,cls,parent)=>{const e=document.createElement(tag);e.className=cls;parent.append(e);return e};
- let current=0,cinema=false,chapter=0,progress=0,unlocked=0;
- let lastWheel=-Infinity,gesture=0,blocked=-1,travel=0,edgeTravel=0;
- function setScene(index,value){
-  chapter=index;progress=clamp(value);blocked=gesture;
-  render()
- }
- function jump(num){
-  const n=Math.max(0,Math.min(14,num)),target=Math.floor(n/5);
-  if(target>chapter&&progress<1){setScene(chapter,1);return}
-  if(target>unlocked)return;
-  setScene(target,n%5===4?(chapter!==target||current===n?1:.88):n%5===0?0:(n%5+.45)/5)
- }
- function begin(){
-  ++gesture;travel=0;edgeTravel=0
- }
- function move(delta,distance,touch=false){
-  if(!cinema||!delta||blocked===gesture)return;
-  const dir=Math.sign(delta);
-  if((dir>0&&progress===1)||(dir<0&&progress===0)){
-   edgeTravel+=Math.abs(delta);
-   if(edgeTravel>=22&&chapter+dir>=0&&chapter+dir<3){
-    setScene(chapter+dir,dir>0?0:1)
-   }
-   return
+const chapters=[
+ ['Мышечная релаксация','Плечи','к ушам','#fff3da','#ef542e'],
+ ['Проверка тревожных мыслей','Тишина','в чате','#d8eee0','#066d56'],
+ ['Восстановление через сон','Оставь','до утра','#e3ddff','#5f43c0']
+];
+const copy=["Кот Персик рисовал афишу для дворового концерта. К полуночи оставалось дорисовать один ус.", "Плечи поднялись до ушей. Персик трижды стёр одну и ту же кривую линию.", "Он отложил стилус, чуть приподнял плечи и медленно их опустил. Потом сравнил ощущения.", "Слева стало легче, справа ещё тянуло. Персик заметил, что по-прежнему сжимает стилус.", "Персик ослабил хватку. Теперь, когда линия дрожит, он первым делом проверяет, как держит перо.", "Персик отправил афишу музыкантам. Прошло сорок минут. В чате тишина.", "«Им не понравилось! Надо всё переделать». Кот уже открыл новый холст.", "Что известно точно? Ответа нет. А в расписании группы на это время стоит репетиция.", "Персик спросил, успеют ли они посмотреть макет к восьми. Новый холст так и остался пустым.", "Волнение осталось, зато Персик не потратил вечер на переделки. Тишина в чате ничего не говорила о качестве афиши.", "Накануне концерта Персик сверял имена музыкантов в программке. Глаза закрывались.", "Он четыре раза прочитал одну строчку и всё равно не помнил, кто играет на басу.", "До печати было время. Персик заложил страницу, записал «начать с басиста» и лёг спать.", "Утром он с первого раза нашёл нужную строку. И заметил опечатку в кличке барабанщика.", "Персику пригодились и сон, и закладка. Утром было легче читать, а запись подсказала, откуда продолжить."];
+const $=s=>document.querySelector(s),tabs=[...document.querySelectorAll('nav button')],meter=$('#meter');
+const bars=Array.from({length:5},(_,k)=>{
+ let b=document.createElement('button');b.setAttribute('aria-label','Кадр '+(k+1));
+ b.onclick=()=>seek(k+.49);meter.insertBefore(b,$('output'));return b
+});
+const attr=(id,a,v)=>document.getElementById(id).setAttribute(a,v);
+const tr=(id,v)=>attr(id,'transform',v),show=(id,v)=>document.getElementById(id).style.display=v?'':'none';
+const cap=x=>Math.min(1,Math.max(0,x)),ease=x=>cap(x)**2*(3-2*cap(x));
+const mix=(a,b,t)=>'rgb('+[1,3,5].map(k=>Math.round(parseInt(a.slice(k,k+2),16)*(1-t)+parseInt(b.slice(k,k+2),16)*t)).join(',')+')';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let chapter=0,unlocked=0,x=0,last=-1,gesture=0,blocked=-1,edge=0,touchY=null,total=0;
+function draw(){
+ const k=Math.min(4,Math.floor(x)),i=chapter*5+k,c=chapters[chapter],end=x===5;
+ if(i!==last){
+  if(Math.floor(last/5)!==chapter){
+   if(last>=0&&!reduced.matches)$('#stage').animate([{opacity:0,transform:'translateY(18px) scale(.96)'},{opacity:1,transform:'none'}],{duration:420,easing:'ease-out'});
+   $('h1').innerHTML=c[1]+' <br><em>'+c[2]+'<svg viewBox="0 0 300 18" preserveAspectRatio="none"><path fill="var(--accent)" d="M1 12Q151 -7 298 6L300 13Q165 6 6 18Z"/></svg></em>';
+   $('.chapter span').textContent='0'+(chapter+1)+' / 03';$('.chapter div').textContent=c[0];
+   document.body.style.setProperty('--paper',c[3]);document.body.style.setProperty('--accent',c[4]);
+   attr('stage','aria-label','Персик. '+c[0]);
+   for(const [id,n] of Object.entries({studio:0,draw:0,chat:1,nightroom:2,bed:2}))show(id,chapter===n);
+   show('plant',chapter===1);show('pane',chapter!==1);show('desk',chapter!==2);
   }
-  edgeTravel=0;
-  // A single fling can finish a frame but cannot skip the rest of the story.
-  const amount=Math.min(Math.abs(delta)/distance,touch?Math.max(0,.2-travel):.2);
-  if(!amount)return;
-  travel+=amount;
-  progress=clamp(progress+dir*amount);
-  if(progress>.99999)progress=1;
-  if(progress<.00001)progress=0;
-  if(progress===0||progress===1)blocked=gesture;
-  render()
+  $('p').textContent=copy[i];$('p').classList.remove('arrive');void $('p').offsetWidth;$('p').classList.add('arrive');
+  $('output').textContent='0'+(k+1)+' / 05';last=i;
  }
- const reels=groups.map((group,j)=>{
-  const tab=make('button','',nav);tab.textContent=names[j];tab.onclick=()=>{if(j<=unlocked&&j!==chapter)setScene(j,0)};
-  const box=make('div','reel',film),page=make('div','screen',box);
-  page.innerHTML='<div class="scene"><div class="copy"><b></b><h1></h1><p></p></div><div class="picture"></div></div><div class="rail"><button aria-label="Предыдущий кадр">←</button><div class="frames"></div><output></output><button aria-label="Следующий кадр">→</button></div><div class="meta"><span></span><span>Вымышленная история · Создано с помощью ИИ</span></div>';
-  const q=s=>page.querySelector(s),scene=q('.scene'),pic=q('.picture'),text=q('p'),label=q('b'),out=q('output'),hint=q('.meta span');
-  q('h1').textContent=group.querySelector('h2').lastChild.textContent;
-  const [prev,next]=page.querySelectorAll('.rail>button');
-  prev.onclick=()=>jump(current-1);next.onclick=()=>jump(current===14&&progress===1?0:current+1);
-  const frames=[...group.querySelectorAll('.panel')].map((panel,k)=>{
-   const btn=make('button','',q('.frames')),name=panel.querySelector('b').textContent;
-   btn.setAttribute('aria-label',name);btn.title=name;btn.onclick=()=>jump(j*5+k);
-   const svg=panel.querySelector('svg').cloneNode(true);svg.setAttribute('preserveAspectRatio','xMidYMax meet');pic.append(svg);
-   const find=s=>svg.querySelector(s);
-   if(j===2&&k===2){
-    for(const [x,y] of [[103,25],[162,16],[205,36],[72,75],[268,69]]){
-     const star=document.createElementNS(svg.namespaceURI,'path');
-     star.setAttribute('d','M-4 0H4M0 -4V4');star.setAttribute('stroke','#ffea96');star.setAttribute('stroke-width',2);
-     star.setAttribute('transform','translate('+x+' '+y+')');star.classList.add('glow');svg.append(star)
-    }
-   }
-   return {svg,btn,name,txt:panel.querySelector('p').textContent,bg:panel.style.getPropertyValue('--paper').trim(),head:find('.head'),prop:find('.prop'),ink:find('.ink'),arm:find('.shoulders'),hand:find('.hand'),eyes:find('.head path[stroke-width="5"]')};
-  });
-  let shown=-1;
-  function paint(progress){
-   const x=Number((clamp(progress)*5).toFixed(6)),k=Math.min(4,Math.floor(x)),f=x-k,frame=frames[k];
-   if(k!==shown){
-    shown=k;label.textContent=frame.name.split(' · ').pop();text.textContent=frame.txt;
-    out.textContent='Кадр '+(k+1)+' / 5';
-
-    prev.disabled=j===0&&k===0;next.textContent=j===2&&k===4?'↻':'→';
-    next.setAttribute('aria-label',next.textContent==='↻'?'Сначала':'Следующий кадр');
-    frames.forEach((v,m)=>{v.svg.style.display=k===m?'block':'none';v.btn.setAttribute('aria-current',m===k)});
-   }
-   hint.textContent=progress===1?(j===2?'Конец · ↻ Сначала':'↓ Ещё раз вниз — «'+names[j+1]+'»'):'↓ Листай, чтобы оживить кадры';
-   next.textContent=j===2&&progress===1?'↻':'→';
-   next.setAttribute('aria-label',next.textContent==='↻'?'Сначала':progress===1?'Следующая история':k===4?'Завершить кадр':'Следующий кадр');
-   frames.forEach((v,m)=>v.btn.style.setProperty('--progress',clamp(x-m)));
-   const edge=k>0&&f<.13?smooth(f/.13):k<4&&f>.87?smooth((1-f)/.13):1;
-   const near=f<.5?frames[k-1]:frames[k+1];
-   scene.style.backgroundColor=color(frame.bg,near?.bg||frame.bg,(1-edge)*.5);
-   scene.style.color=j===2&&k===2?'white':'#242337';
-   text.style.opacity=.78+.22*edge;text.style.transform='translateY('+((1-edge)*(f<.5?12:-12))+'px)';
-   frame.svg.style.transformOrigin='center bottom';
-   frame.svg.style.transform='scale('+(1+.045*Math.sin(f*Math.PI))+')';
-   const {head,arm,prop,hand,eyes,ink}=frame, s=Math.sin(f*Math.PI),t=smooth(f);
-   const dy=k===2&&j===2?9*t:k===1?10*s:5*s;
-   head.setAttribute('transform','translate(0 '+dy+') rotate('+(k===1?-6*s:4*Math.sin(f*6.28))+' 150 100)');
-   frame.svg.querySelectorAll('.glow').forEach((el,m)=>el.style.opacity=.55+.45*Math.sin(m*1.7+f*10));
-   if(eyes&&k!==1)eyes.setAttribute('transform','translate(0 87) scale(1 '+(1-.91*Math.exp(-((f-.52)**2)/.002))+') translate(0 -87)');
-   if(arm)arm.setAttribute('transform','translate(0 '+(-22*(1-smooth(f*1.35)))+')');
-   if(hand)hand.setAttribute('transform','rotate('+(t*210)+' 48 50)');
-   if(prop){
-    const scale=.69+.31*smooth(f*3),dx=j===1&&k===2?-46*s:0;
-    prop.setAttribute('transform','translate('+dx+' '+(-7*s)+') translate(150 92) scale('+scale+') translate(-150 -92)');
-   }
-   if(ink){ink.style.strokeDasharray='130';ink.style.strokeDashoffset=130*(1-smooth(f*1.7))}
-  }
-  return {box,page,paint,tab}
- });
- function render(){
-  if(!cinema)return;
-  current=chapter*5+Math.min(4,Math.floor(progress*5));
-  if(progress===1)unlocked=Math.max(unlocked,Math.min(2,chapter+1));
-  reels.forEach(({box,tab,paint},j)=>{
-   box.hidden=j!==chapter;tab.disabled=j>unlocked;
-   tab.setAttribute('aria-current',j===chapter);
-   if(j===chapter)paint(progress)
-  })
+ $('#next svg').style.transform=end&&chapter===2?'rotate(-90deg)':'';
+ if(end)unlocked=Math.max(unlocked,chapter+1);
+ tabs.forEach((b,j)=>{b.disabled=j>unlocked;b.setAttribute('aria-current',chapter===j)});
+ bars.forEach((b,j)=>{b.style.setProperty('--x',cap(x-j));b.setAttribute('aria-current',j===k)});
+ $('#prev').disabled=!chapter&&!x;
+ $('.hint span').textContent=end?['Дальше — мысли','Дальше — сон','В начало'][chapter]:'Листай вниз';
+ $('.hint svg').style.transform=end&&chapter===2?'rotate(180deg)':'';
+ $('#next').setAttribute('aria-label',end&&chapter===2?'Сначала':'Вперёд');
+ const t=reduced.matches?k+.65:x,beat=Math.sin(t*Math.PI),blink=Math.pow(Math.max(0,Math.sin(t*7-1)),26);
+ const stress=ease((t-.35)/.8)*(1-ease((t-2.1)/.75)),sleep=chapter===2?ease((t-1.6)/.7)*(1-ease((t-2.95)/.6)):0;
+ const rest=ease((t-2.4)/.75),tilt=chapter===0?-7+stress*10+rest*11:chapter===1?6-12*stress:5+sleep*13-rest*8;
+ const closed=(chapter===0&&t>2.12&&t<2.88)||sleep>.49;
+ show('eyeGroup',!closed);show('shut',closed);
+ tr('head','translate(0 '+(beat*5+stress*9)+') rotate('+tilt+' 380 295)');
+ tr('pupils','translate('+(chapter===1?10*Math.sin(t*4):chapter===2?14*Math.sin(t*8):7+5*beat)+' '+(13-20*stress*(chapter===1?1:0))+')');
+ tr('eyeGroup','translate(0 281) scale(1 '+(1-.88*blink-.15*stress)+') translate(0 -281)');
+ attr('mouth','d',rest>.45||sleep>.45?'M382 348q-9 24-29 11m29-11q9 24 29 11':'M362 362Q383 '+(354-stress*11)+' 404 362');
+ attr('brows','d',stress>.4?'M264 224l51-26m135 0 50 25':'M269 209q21-12 45 0M450 207q23-13 42 1');
+ tr('shoulders','translate(0 '+(-79*stress)+')');
+ tr('actor','translate('+(chapter===1?-31:0)+' '+(chapter===2?15:0)+')');
+ if(chapter===2)tr('head','translate(0 '+(sleep*108+beat*5+stress*9)+') rotate('+tilt+' 380 295)');
+ tr('magic','translate(0 '+(beat*10)+')');attr('magic','opacity',chapter===1?0:1-.85*stress);
+ tr('city','translate('+(-t*5)+' 0)');
+ const day=chapter===1?1:chapter===2?ease((t-2.7)/.6):0;
+ attr('sky','fill',mix('#3949ac','#86d4f1',day));attr('moon','opacity',1-day);attr('stars','opacity',1-day);
+ attr('sun','opacity',day);tr('sun','translate(0 '+(120*(1-day)-15*beat)+')');
+ tr('cosmos','translate('+(-5*t)+' 0)');
+ if(chapter===0){
+  const loosen=ease((t-1.75)/.55)*(1-ease((t-3.1)/.6));
+  tr('pen','translate('+(10*Math.sin(9*t)+loosen*18)+' '+(beat*4+loosen*24)+') rotate('+(4*beat+loosen*31)+' 405 535)');
+  attr('line','stroke-dasharray',60);attr('line','stroke-dashoffset',t<2?55*Math.abs(Math.cos(t*6)):50*(1-ease(t-3.7)));
+  tr('rest','translate(274 '+(487-13*stress)+') rotate(9)');
+  attr('tension','opacity',.15+.85*stress);tr('lamp','rotate('+(beat*3)+' 105 490)')
+ }else if(chapter===1){
+  tr('mobile','translate(-18 '+(27-58*stress+12*beat)+') rotate('+(-12+7*beat)+' 379 482)');
+  tr('msg','translate(0 '+(-8*beat)+')');show('dots3',k===0);$('#msgText').textContent=['','?!','♫','20:00?','✓'][k];
+  [...$('#dots3').children].forEach((el,j)=>el.setAttribute('cy',93+9*Math.sin(t*9+j*2)));
+  attr('songs','opacity',ease(t-1.4));tr('songs','translate(0 '+(-beat*23)+')')
+ }else{
+  tr('book','translate(0 '+(290*sleep+beat*6)+') rotate('+(sleep*16)+' 380 620)');
+  attr('book','opacity',1-ease(sleep*1.6));attr('bookmark','opacity',ease((t-1.45)*4));attr('zz','opacity',sleep);tr('zz','translate(-12 '+(-36*sleep+beat*15)+')')
  }
- const small=matchMedia('(max-height:575px) and (orientation:portrait), (max-height:340px), (max-width:640px) and (orientation:landscape)');
- function switchMode(on,n){
-  cinema=on&&!small.matches;document.body.classList.toggle('cinema',cinema);
-  (cinema?$('#film header'):$('#summary header')).append(mode);
-  mode.hidden=small.matches;mode.style.display=small.matches?'none':'block';mode.textContent=cinema?'Все кадры':'С прокруткой';
-  if(cinema){window.scrollTo({top:0,behavior:'instant'});render()}
-  else if(n)groups[Math.floor(n/5)].scrollIntoView({behavior:'instant'})
+}
+function seek(value,j=chapter){
+ chapter=j;x=Math.max(0,Math.min(5,value));blocked=gesture;draw()
+}
+function step(d){
+ if(x===5&&d>0){seek(0,(chapter+1)%3);return}
+ if(!x&&d<0){if(chapter)seek(5,chapter-1);return}
+ const k=Math.min(4,Math.floor(x));seek(d>0?k===4?5:k+1.49:k===0?0:k-.51)
+}
+tabs.forEach((b,j)=>b.onclick=()=>seek(0,j));
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);
+function begin(){gesture++;total=0;edge=0}
+function move(delta,touch=false){
+ if(!delta||gesture===blocked)return;
+ let d=Math.sign(delta);
+ if((x===5&&d>0)||(!x&&d<0)){
+  edge+=Math.abs(delta);
+  if(edge>18&&chapter+d>=0&&chapter+d<=2)seek(d>0?0:5,chapter+d);
+  return
  }
- mode.onclick=()=>switchMode(!cinema,cinema?current:0);
- small.onchange=()=>switchMode(!small.matches&&!matchMedia('(prefers-reduced-motion: reduce)').matches,current);
- let wheelDir=0,touchY=null;
- window.addEventListener('wheel',e=>{
-  if(!cinema||e.ctrlKey||e.metaKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
-  e.preventDefault();
-  const now=performance.now(),dir=Math.sign(e.deltaY);
-  if(now-lastWheel>160||wheelDir!==dir)begin();
-  lastWheel=now;wheelDir=dir;
-  move(e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?600:1),1450)
- },{passive:false});
- film.addEventListener('touchstart',e=>{
-  touchY=e.touches.length===1?e.touches[0].clientY:null;begin()
- },{passive:true});
- film.addEventListener('touchmove',e=>{
-  if(touchY===null||e.touches.length!==1)return;
-  const y=e.touches[0].clientY;
-  move(touchY-y,Math.min(1500,innerHeight*1.35),true);touchY=y
- },{passive:true});
- for(const type of ['touchend','touchcancel'])film.addEventListener(type,()=>touchY=null);
- addEventListener('keydown',e=>{
-  if(!cinema||e.altKey||e.ctrlKey||e.metaKey||e.key===' '&&e.target.closest('button'))return;
-  const dir=['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)?1:['ArrowLeft','ArrowUp','PageUp'].includes(e.key)?-1:0;
-  if(!dir)return;
-  e.preventDefault();if(!e.repeat)jump(current+dir)
- });
- switchMode(!matchMedia('(prefers-reduced-motion: reduce)').matches,0);
-})();
+ const amount=Math.min(Math.abs(delta)/(touch?Math.min(innerHeight*.3,230):310),touch?Math.max(0,1-total):.85);
+ total+=amount;x=Math.max(0,Math.min(5,x+d*amount));
+ if(Math.abs(x-Math.round(x))<1e-8)x=Math.round(x);
+ if(x===5||x===0)blocked=gesture;
+ draw()
+}
+let stamp=-Infinity,direction=0;
+addEventListener('wheel',e=>{
+ if(e.ctrlKey||e.metaKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+ e.preventDefault();const now=performance.now(),dir=Math.sign(e.deltaY);
+ if(now-stamp>165||direction!==dir)begin();stamp=now;direction=dir;
+ move(e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?600:1))
+},{passive:false});
+addEventListener('touchstart',e=>{touchY=e.touches.length===1?e.touches[0].clientY:null;begin()},{passive:true});
+addEventListener('touchmove',e=>{if(touchY===null||e.touches.length!==1)return;const y=e.touches[0].clientY;move(touchY-y,true);touchY=y},{passive:true});
+for(const event of ['touchend','touchcancel'])addEventListener(event,()=>touchY=null);
+addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||e.key===' '&&e.target.closest('button'))return;
+ const d=['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)?1:['ArrowLeft','ArrowUp','PageUp'].includes(e.key)?-1:0;
+ if(d){e.preventDefault();step(d)}
+});
+draw()
 </script>
 </body></html>
